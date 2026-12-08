@@ -1,10 +1,6 @@
 # Text Placement
 
-Small tools for [Obsidian](https://obsidian.md) that position your text block
-in the editor viewport. Content analysis (readability scores, sentence
-linting, filler words) deliberately lives in dedicated plugins, not here.
-
-The tools:
+Position your text block in the editor viewport through shifts and alignment:
 
 - **Text shift** — moves the text block to the right (0–100% of the editor
   pane) without changing its width. Shift and width are independent; if
@@ -20,15 +16,10 @@ The tools:
 - Adds a single icon to the status bar. Clicking it opens a menu with the
   **text shift** and **text width** sliders (0–100, each with a value
   badge) and the **alignment** choices.
-- Applies in both Live Preview / Source mode and Reading mode.
-- All values are persisted (`saveData`/`loadData`) and restored on the
-  next launch.
 - Clicking a badge resets that slider to its default (shift 0, width 100)
   and saves.
-- The same settings are available in **Settings → Text Placement**, grouped
-  per tool: an enable toggle with its slider below it. A disabled tool
-  resets to its default (shift 0, width 100%), its slider is hidden in the
-  settings tab, and its slider in the status bar menu is greyed out.
+- Sliders can be disabled in **Settings → Text Placement**. A disabled tool
+  resets to its default.
 
 ## Install
 

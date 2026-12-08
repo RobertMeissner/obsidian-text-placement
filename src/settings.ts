@@ -4,7 +4,7 @@ import {
 	Setting,
 	type SettingDefinitionItem,
 } from 'obsidian';
-import type WritingToolsPlugin from './main';
+import type TextPlacementPlugin from './main';
 import {
 	DEFAULT_ALIGN,
 	isTextAlign,
@@ -13,7 +13,7 @@ import {
 import { clampShift } from './utils/shift';
 
 /** The settings this plugin saves. */
-export interface WritingToolsSettings {
+export interface TextPlacementSettings {
 	/** Horizontal shift of the note text, 0-100 (maps to the same percentage of the pane). */
 	shift: number;
 	/** Width of the note text as a percentage of the editor pane, 0-100. */
@@ -27,7 +27,7 @@ export interface WritingToolsSettings {
 }
 
 /** The value of each setting until the user changes it. */
-export const DEFAULT_SETTINGS: WritingToolsSettings = {
+export const DEFAULT_SETTINGS: TextPlacementSettings = {
 	shift: 0,
 	width: 100,
 	align: DEFAULT_ALIGN,
@@ -37,8 +37,8 @@ export const DEFAULT_SETTINGS: WritingToolsSettings = {
 
 /** Merges saved data over the defaults, validating every value. */
 export function mergeSettings(
-	saved: Partial<WritingToolsSettings> | null,
-): WritingToolsSettings {
+	saved: Partial<TextPlacementSettings> | null,
+): TextPlacementSettings {
 	return {
 		shift: clampShift(saved?.shift ?? DEFAULT_SETTINGS.shift),
 		width: clampShift(saved?.width ?? DEFAULT_SETTINGS.width),
@@ -55,10 +55,10 @@ export function mergeSettings(
 }
 
 /** The plugin's tab in the Obsidian settings window. */
-export class WritingToolsSettingTab extends PluginSettingTab {
-	plugin: WritingToolsPlugin;
+export class TextPlacementSettingTab extends PluginSettingTab {
+	plugin: TextPlacementPlugin;
 
-	constructor(app: App, plugin: WritingToolsPlugin) {
+	constructor(app: App, plugin: TextPlacementPlugin) {
 		super(app, plugin);
 		this.plugin = plugin;
 	}
@@ -71,7 +71,7 @@ export class WritingToolsSettingTab extends PluginSettingTab {
 		return [
 			{
 				name: 'Enable text shift',
-				desc: 'Apply the text shift to the note text. When off, the shift resets to 0.',
+				desc: 'Apply a horizontal shift to the note text.',
 				control: {
 					type: 'toggle',
 					key: 'shiftEnabled',
@@ -80,7 +80,7 @@ export class WritingToolsSettingTab extends PluginSettingTab {
 			},
 			{
 				name: 'Text shift',
-				desc: 'Shift the note text to the right. 0-100 maps to the same percentage of the editor pane.',
+				desc: 'Shift the note text from left to right. 0-100 maps to the same percentage of the editor pane.',
 				control: {
 					type: 'slider',
 					key: 'shift',
@@ -93,7 +93,7 @@ export class WritingToolsSettingTab extends PluginSettingTab {
 			},
 			{
 				name: 'Enable text width',
-				desc: 'Apply the custom text width. When off, the width resets to 100%.',
+				desc: 'Apply the custom text width.',
 				control: {
 					type: 'toggle',
 					key: 'widthEnabled',
@@ -141,7 +141,7 @@ export class WritingToolsSettingTab extends PluginSettingTab {
 		let shiftSlider: Setting;
 		new Setting(containerEl)
 			.setName('Enable text shift')
-			.setDesc('Apply the text shift to the note text. When off, the shift resets to 0.')
+			.setDesc('Apply a horizontal shift to the note text.')
 			.addToggle((toggle) =>
 				toggle
 					.setValue(settings.shiftEnabled)
@@ -153,7 +153,7 @@ export class WritingToolsSettingTab extends PluginSettingTab {
 		shiftSlider = new Setting(containerEl)
 			.setName('Text shift')
 			.setDesc(
-				'Shift the note text to the right. 0-100 maps to the same percentage of the editor pane.',
+				'Shift the note text from left to right. 0-100 maps to the same percentage of the editor pane.',
 			)
 			.addSlider((slider) =>
 				slider
@@ -168,7 +168,7 @@ export class WritingToolsSettingTab extends PluginSettingTab {
 		let widthSlider: Setting;
 		new Setting(containerEl)
 			.setName('Enable text width')
-			.setDesc('Apply the custom text width. When off, the width resets to 100%.')
+			.setDesc('Apply the custom text width.')
 			.addToggle((toggle) =>
 				toggle
 					.setValue(settings.widthEnabled)

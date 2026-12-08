@@ -2,6 +2,7 @@ export const BODY_CLASS = 'text-placement';
 export const STYLE_ELEMENT_ID = 'text-placement-style';
 export const SHIFT_VARIABLE = '--text-placement-shift';
 export const WIDTH_VARIABLE = '--text-placement-width';
+
 // Obsidian's native line-width variables, consumed by its own rules for the
 // text block in Live Preview (.cm-content) and Reading mode
 // (.markdown-preview-sizer). Setting them here (like obsidian-editor-width-slider
@@ -10,6 +11,7 @@ export const FILE_LINE_WIDTH_VARIABLE = '--file-line-width';
 export const LINE_WIDTH_VARIABLE = '--line-width';
 export const SLIDER_MIN = 0;
 export const SLIDER_MAX = 100;
+
 // The shift slider maps 0-100 to 0-100% of the pane: the block can be placed
 // anywhere horizontally, independent of the configured width.
 export const MAX_SHIFT_PERCENT = 100;

@@ -124,11 +124,11 @@ this.registerInterval(window.setInterval(() => { /* ... */ }, 1000));
 Keep `main.ts` minimal — lifecycle only — and delegate feature logic to modules:
 
 ```ts
-export default class WritingToolsPlugin extends Plugin {
-	settings!: WritingToolsSettings;
+export default class TextPlacementPlugin extends Plugin {
+	settings!: TextPlacementSettings;
 
 	async onload() {
-		this.settings = Object.assign({}, DEFAULT_SETTINGS, (await this.loadData()) as Partial<WritingToolsSettings>);
+		this.settings = Object.assign({}, DEFAULT_SETTINGS, (await this.loadData()) as Partial<TextPlacementSettings>);
 		registerStatusBarSlider(this);
 	}
 }

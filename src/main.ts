@@ -2,8 +2,8 @@ import { MarkdownView, Plugin } from 'obsidian';
 import {
 	DEFAULT_SETTINGS,
 	mergeSettings,
-	WritingToolsSettings,
-	WritingToolsSettingTab,
+	TextPlacementSettings,
+	TextPlacementSettingTab,
 } from './settings';
 import { registerStatusBarControls, StatusBarControls } from './statusBar';
 import { ALIGNMENTS, alignmentClass, type TextAlign } from './utils/align';
@@ -14,14 +14,14 @@ import {
 	clampShift,
 } from './utils/shift';
 
-export default class WritingToolsPlugin extends Plugin {
-	settings: WritingToolsSettings = DEFAULT_SETTINGS;
+export default class TextPlacementPlugin extends Plugin {
+	settings: TextPlacementSettings = DEFAULT_SETTINGS;
 	private styleEls = new Map<Window, HTMLStyleElement>();
 	private statusBarControls: StatusBarControls | null = null;
 
 	async onload() {
 		this.settings = mergeSettings(
-			(await this.loadData()) as Partial<WritingToolsSettings> | null,
+			(await this.loadData()) as Partial<TextPlacementSettings> | null,
 		);
 
 		this.registerEvent(
@@ -40,7 +40,7 @@ export default class WritingToolsPlugin extends Plugin {
 		this.applyToAllWindows();
 
 		this.statusBarControls = registerStatusBarControls(this);
-		this.addSettingTab(new WritingToolsSettingTab(this.app, this));
+		this.addSettingTab(new TextPlacementSettingTab(this.app, this));
 
 		this.applySettings();
 	}

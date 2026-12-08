@@ -1,5 +1,5 @@
 import { setIcon } from 'obsidian';
-import type WritingToolsPlugin from './main';
+import type TextPlacementPlugin from './main';
 import { ALIGNMENTS, type TextAlign } from './utils/align';
 
 /** Handle to re-sync the status bar popover with the saved settings. */
@@ -17,7 +17,7 @@ interface SliderRow {
  * the text shift and text width sliders plus the alignment choices.
  */
 export function registerStatusBarControls(
-	plugin: WritingToolsPlugin,
+	plugin: TextPlacementPlugin,
 ): StatusBarControls {
 	const item = plugin.addStatusBarItem();
 	item.addClass('text-placement-status-bar');
