@@ -3,7 +3,7 @@
 	"name": "Writing Tools",
 	"version": "1.0.0",
 	"minAppVersion": "1.4.0",
-	"description": "A collection of small writing tools for Obsidian. Includes status bar sliders to shift the note text horizontally and to change the text width.",
+	"description": "A collection of small writing tools. Includes status bar sliders to shift the note text horizontally and to change the text width.",
 	"author": "RobertMeissner",
 	"authorUrl": "https://github.com/RobertMeissner",
 	"isDesktopOnly": false
