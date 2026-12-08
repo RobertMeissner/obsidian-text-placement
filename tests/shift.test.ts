@@ -2,7 +2,6 @@ import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import {
 	BODY_CLASS,
-	EFFECTIVE_WIDTH_VARIABLE,
 	FILE_LINE_WIDTH_VARIABLE,
 	LINE_WIDTH_VARIABLE,
 	MAX_SHIFT_PERCENT,
@@ -12,7 +11,7 @@ import {
 	WIDTH_VARIABLE,
 	buildStyleRule,
 	clampShift,
-	effectiveWidth,
+	clampedShift,
 	shiftToPercent,
 } from '../src/utils/shift';
 
@@ -56,42 +55,38 @@ describe('clampShift', () => {
 	});
 });
 
-describe('effectiveWidth', () => {
-	test('is the full width when nothing is shifted', () => {
-		assert.equal(effectiveWidth(0, 100), 100);
-		assert.equal(effectiveWidth(0, 60), 60);
+describe('clampedShift', () => {
+	test('applies the full shift when there is room left of the block', () => {
+		assert.equal(clampedShift(40, 60), 20);
+		assert.equal(clampedShift(0, 100), 0);
 	});
 
-	test('shrinks by the shift so a shifted block never overflows the pane', () => {
-		assert.equal(effectiveWidth(40, 80), 60);
-		assert.equal(effectiveWidth(100, 100), 50);
-	});
-
-	test('clamps at 0 instead of going negative', () => {
-		assert.equal(effectiveWidth(100, 30), 0);
+	test('caps the shift at the remaining pane space so the block never overflows', () => {
+		assert.equal(clampedShift(100, 80), 20);
+		assert.equal(clampedShift(100, 100), 0);
 	});
 });
 
 describe('buildStyleRule', () => {
 	test('targets the plugin body class and sets the shift and width variables', () => {
-		const rule = buildStyleRule(40, 80);
+		const rule = buildStyleRule(40, 60);
 		assert.ok(rule.includes(`body.${BODY_CLASS}`));
 		assert.ok(rule.includes(`${SHIFT_VARIABLE}: 20%`));
-		assert.ok(rule.includes(`${WIDTH_VARIABLE}: 80%`));
+		assert.ok(rule.includes(`${WIDTH_VARIABLE}: 60%`));
 	});
 
-	test('emits the effective width and drives Obsidian native line-width variables with it', () => {
-		const rule = buildStyleRule(40, 80);
-		assert.ok(rule.includes(`${EFFECTIVE_WIDTH_VARIABLE}: 60%`));
-		assert.ok(rule.includes(`${FILE_LINE_WIDTH_VARIABLE}: 60%`));
-		assert.ok(rule.includes(`${LINE_WIDTH_VARIABLE}: 60%`));
+	test('caps the emitted shift at the remaining space and drives native line-width variables with the width', () => {
+		const rule = buildStyleRule(100, 80);
+		assert.ok(rule.includes(`${SHIFT_VARIABLE}: 20%`));
+		assert.ok(rule.includes(`${WIDTH_VARIABLE}: 80%`));
+		assert.ok(rule.includes(`${FILE_LINE_WIDTH_VARIABLE}: 80%`));
+		assert.ok(rule.includes(`${LINE_WIDTH_VARIABLE}: 80%`));
 	});
 
 	test('produces a zero-shift, full-width rule for the defaults', () => {
 		assert.equal(
 			buildStyleRule(0, 100),
 			`body.${BODY_CLASS} { ${SHIFT_VARIABLE}: 0%; ${WIDTH_VARIABLE}: 100%; ` +
-				`${EFFECTIVE_WIDTH_VARIABLE}: 100%; ` +
 				`${FILE_LINE_WIDTH_VARIABLE}: 100%; ${LINE_WIDTH_VARIABLE}: 100%; }`,
 		);
 	});

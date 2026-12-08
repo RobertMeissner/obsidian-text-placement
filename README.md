@@ -7,8 +7,9 @@ linting, filler words) deliberately lives in dedicated plugins, not here.
 The tools:
 
 - **Text shift** — moves the text block to the right (0–50% of the editor
-  pane). The block's width shrinks by the shift amount, so it always stays
-  inside the viewport and never causes a horizontal scrollbar.
+  pane) without changing its width. The shift is capped at the pane space
+  left of the block, so at 100% width the text stays full width and the
+  block never overflows or causes a horizontal scrollbar.
 - **Text width** — sets the width of the note text as a percentage of the
   editor pane (0–100%), like the Editor Width Slider plugin.
 - **Text alignment** — aligns the text block left, center, or right within

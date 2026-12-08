@@ -6,20 +6,19 @@ available in the app when your plugin is enabled.
 */
 
 /* Text layout controls, driven by the status bar sliders.
-   The injected <style> element sets --text-placement-shift,
-   --text-placement-width and --text-placement-effective-width (= width minus
-   shift, clamped at 0) on body.text-placement, plus Obsidian's native
-   --file-line-width/--line-width so the width applies through Obsidian's own
-   text-block rules in both editor modes.
-   The shift is applied as left margin, never as a relative offset, and the
-   effective width shrinks accordingly, so the text block always stays inside
-   the pane and never causes a horizontal scrollbar. */
+   The injected <style> element sets --text-placement-shift (already capped at
+   the pane's remaining space, 100% - width) and --text-placement-width on
+   body.text-placement, plus Obsidian's native --file-line-width/--line-width
+   so the width applies through Obsidian's own text-block rules in both editor
+   modes. The shift is applied as a left margin, never as a relative offset, so
+   the text block keeps its configured width, always stays inside the pane,
+   and never causes a horizontal scrollbar. */
 
 body.text-placement .markdown-source-view.mod-cm6 .cm-content,
 body.text-placement .markdown-preview-view .markdown-preview-sizer {
-	max-width: var(--text-placement-effective-width, 100%) !important;
+	max-width: var(--text-placement-width, 100%) !important;
 	margin-left: calc(
-		var(--text-placement-shift, 0%) + (100% - var(--text-placement-shift, 0%) - var(--text-placement-effective-width, 100%)) / 2
+		var(--text-placement-shift, 0%) + (100% - var(--text-placement-shift, 0%) - var(--text-placement-width, 100%)) / 2
 	) !important;
 	margin-right: auto !important;
 }
@@ -36,7 +35,7 @@ body.text-placement.text-placement-align-left .markdown-preview-view .markdown-p
 body.text-placement.text-placement-align-right .markdown-source-view.mod-cm6 .cm-content,
 body.text-placement.text-placement-align-right .markdown-preview-view .markdown-preview-sizer {
 	margin-left: auto !important;
-	margin-right: calc(100% - var(--text-placement-shift, 0%) - var(--text-placement-effective-width, 100%)) !important;
+	margin-right: calc(100% - var(--text-placement-shift, 0%) - var(--text-placement-width, 100%)) !important;
 }
 
 /* Status bar item: a single icon that opens the popover menu */
