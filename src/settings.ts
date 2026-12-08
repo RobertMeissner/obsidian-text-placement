@@ -20,6 +20,10 @@ export interface WritingToolsSettings {
 	width: number;
 	/** Horizontal alignment of the text block within the editor pane. */
 	align: TextAlign;
+	/** Whether the text shift is applied. */
+	shiftEnabled: boolean;
+	/** Whether the custom text width is applied. */
+	widthEnabled: boolean;
 }
 
 /** The value of each setting until the user changes it. */
@@ -27,6 +31,8 @@ export const DEFAULT_SETTINGS: WritingToolsSettings = {
 	shift: 0,
 	width: 100,
 	align: DEFAULT_ALIGN,
+	shiftEnabled: true,
+	widthEnabled: true,
 };
 
 /** Merges saved data over the defaults, validating every value. */
@@ -37,6 +43,14 @@ export function mergeSettings(
 		shift: clampShift(saved?.shift ?? DEFAULT_SETTINGS.shift),
 		width: clampShift(saved?.width ?? DEFAULT_SETTINGS.width),
 		align: isTextAlign(saved?.align) ? saved.align : DEFAULT_SETTINGS.align,
+		shiftEnabled:
+			typeof saved?.shiftEnabled === 'boolean'
+				? saved.shiftEnabled
+				: DEFAULT_SETTINGS.shiftEnabled,
+		widthEnabled:
+			typeof saved?.widthEnabled === 'boolean'
+				? saved.widthEnabled
+				: DEFAULT_SETTINGS.widthEnabled,
 	};
 }
 
@@ -79,6 +93,24 @@ export class WritingToolsSettingTab extends PluginSettingTab {
 					step: 1,
 					defaultValue: DEFAULT_SETTINGS.width,
 					displayFormat: (value) => `${value}%`,
+				},
+			},
+			{
+				name: 'Enable text shift',
+				desc: 'Apply the text shift to the note text. When off, the shift resets to 0.',
+				control: {
+					type: 'toggle',
+					key: 'shiftEnabled',
+					defaultValue: DEFAULT_SETTINGS.shiftEnabled,
+				},
+			},
+			{
+				name: 'Enable text width',
+				desc: 'Apply the custom text width. When off, the width resets to 100%.',
+				control: {
+					type: 'toggle',
+					key: 'widthEnabled',
+					defaultValue: DEFAULT_SETTINGS.widthEnabled,
 				},
 			},
 			{
@@ -125,6 +157,28 @@ export class WritingToolsSettingTab extends PluginSettingTab {
 					.setValue(this.plugin.settings.width)
 					.onChange(async (value) => {
 						this.plugin.setWidth(value);
+					}),
+			);
+
+		new Setting(containerEl)
+			.setName('Enable text shift')
+			.setDesc('Apply the text shift to the note text. When off, the shift resets to 0.')
+			.addToggle((toggle) =>
+				toggle
+					.setValue(this.plugin.settings.shiftEnabled)
+					.onChange(async (value) => {
+						this.plugin.setShiftEnabled(value);
+					}),
+			);
+
+		new Setting(containerEl)
+			.setName('Enable text width')
+			.setDesc('Apply the custom text width. When off, the width resets to 100%.')
+			.addToggle((toggle) =>
+				toggle
+					.setValue(this.plugin.settings.widthEnabled)
+					.onChange(async (value) => {
+						this.plugin.setWidthEnabled(value);
 					}),
 			);
 

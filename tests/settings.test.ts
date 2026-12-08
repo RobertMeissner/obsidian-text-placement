@@ -20,6 +20,11 @@ describe('DEFAULT_SETTINGS', () => {
 		assert.equal(DEFAULT_SETTINGS.align, DEFAULT_ALIGN);
 		assert.equal(DEFAULT_SETTINGS.align, 'center');
 	});
+
+	test('starts with both placement tools enabled', () => {
+		assert.equal(DEFAULT_SETTINGS.shiftEnabled, true);
+		assert.equal(DEFAULT_SETTINGS.widthEnabled, true);
+	});
 });
 
 describe('mergeSettings', () => {
@@ -32,12 +37,15 @@ describe('mergeSettings', () => {
 			shift: 500,
 			width: -3,
 			align: 'diagonal' as never,
+			shiftEnabled: 'yes' as never,
 		});
 		assert.equal(merged.shift, SLIDER_MAX);
 		assert.equal(merged.width, SLIDER_MIN);
 		assert.equal(merged.align, DEFAULT_ALIGN);
+		assert.equal(merged.shiftEnabled, true);
 
-		const kept = mergeSettings({ align: 'right' });
+		const kept = mergeSettings({ align: 'right', widthEnabled: false });
 		assert.equal(kept.align, 'right');
+		assert.equal(kept.widthEnabled, false);
 	});
 });

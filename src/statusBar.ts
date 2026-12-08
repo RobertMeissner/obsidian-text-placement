@@ -90,6 +90,8 @@ export function registerStatusBarControls(
 		}
 		syncRow(shiftRow, plugin.settings.shift, 'Click to reset the shift to 0');
 		syncRow(widthRow, plugin.settings.width, 'Click to reset the width to 100');
+		shiftRow.slider.disabled = !plugin.settings.shiftEnabled;
+		widthRow.slider.disabled = !plugin.settings.widthEnabled;
 		for (const [align, button] of alignButtons) {
 			button.toggleClass('is-active', align === plugin.settings.align);
 		}

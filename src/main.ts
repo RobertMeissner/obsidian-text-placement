@@ -69,6 +69,18 @@ export default class WritingToolsPlugin extends Plugin {
 		void this.saveSettings();
 	}
 
+	setShiftEnabled(value: boolean) {
+		this.settings.shiftEnabled = value;
+		this.applySettings();
+		void this.saveSettings();
+	}
+
+	setWidthEnabled(value: boolean) {
+		this.settings.widthEnabled = value;
+		this.applySettings();
+		void this.saveSettings();
+	}
+
 	setAlign(value: TextAlign) {
 		this.settings.align = value;
 		this.applySettings();
@@ -121,7 +133,13 @@ export default class WritingToolsPlugin extends Plugin {
 	}
 
 	private updateStyleElements() {
-		const rule = buildStyleRule(this.settings.shift, this.settings.width);
+		const shift = this.settings.shiftEnabled
+			? this.settings.shift
+			: DEFAULT_SETTINGS.shift;
+		const width = this.settings.widthEnabled
+			? this.settings.width
+			: DEFAULT_SETTINGS.width;
+		const rule = buildStyleRule(shift, width);
 		for (const styleEl of this.styleEls.values()) {
 			styleEl.textContent = rule;
 		}

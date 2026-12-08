@@ -25,7 +25,10 @@ The tools position the note's text block within the viewport:
   next launch.
 - Clicking a badge resets that slider to its default (shift 0, width 100)
   and saves.
-- The same settings are available in **Settings → Writing Tools**.
+- The same settings are available in **Settings → Writing Tools**, which
+  also has toggles to enable or disable the text shift and text width
+  individually. A disabled tool resets to its default (shift 0, width
+  100%) and its slider in the status bar menu is greyed out.
 
 ## Install
 
