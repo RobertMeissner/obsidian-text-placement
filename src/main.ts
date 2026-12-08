@@ -1,23 +1,21 @@
 import { Plugin } from 'obsidian';
+import {
+	DEFAULT_SETTINGS,
+	WritingToolsSettings,
+	WritingToolsSettingTab,
+} from './settings';
+import { registerStatusBarControls, StatusBarControls } from './statusBar';
 
 const BODY_CLASS = 'writing-tools';
 const STYLE_ELEMENT_ID = 'writing-tools-style';
-const CSS_VARIABLE = '--writing-tools-shift';
+const SHIFT_VARIABLE = '--writing-tools-shift';
+const WIDTH_VARIABLE = '--writing-tools-width';
 const MAX_SHIFT_PERCENT = 50;
-
-interface WritingToolsSettings {
-	shift: number;
-}
-
-const DEFAULT_SETTINGS: WritingToolsSettings = {
-	shift: 0,
-};
 
 export default class WritingToolsPlugin extends Plugin {
 	settings: WritingToolsSettings = DEFAULT_SETTINGS;
 	private styleEl: HTMLStyleElement | null = null;
-	private sliderEl: HTMLInputElement | null = null;
-	private badgeEl: HTMLSpanElement | null = null;
+	private statusBarControls: StatusBarControls | null = null;
 
 	async onload() {
 		this.settings = Object.assign(
@@ -29,69 +27,62 @@ export default class WritingToolsPlugin extends Plugin {
 		document.body.classList.add(BODY_CLASS);
 		this.injectStyleElement();
 
-		const statusBarItemEl = this.addStatusBarItem();
-		statusBarItemEl.addClass('writing-tools-status-bar');
+		this.statusBarControls = registerStatusBarControls(this);
+		this.addSettingTab(new WritingToolsSettingTab(this.app, this));
 
-		this.sliderEl = statusBarItemEl.createEl('input', {
-			type: 'range',
-			cls: 'writing-tools-slider',
-		});
-		this.sliderEl.min = '0';
-		this.sliderEl.max = '100';
-		this.sliderEl.setAttr('aria-label', 'Text shift');
-
-		this.badgeEl = statusBarItemEl.createSpan({
-			cls: 'writing-tools-badge',
-		});
-		this.badgeEl.setAttr('title', 'Click to reset the shift to 0');
-
-		this.sliderEl.addEventListener('input', () => {
-			this.applyShift(Number.parseInt(this.sliderEl?.value ?? '0', 10));
-			void this.saveData(this.settings);
-		});
-
-		this.badgeEl.addEventListener('click', () => {
-			this.applyShift(0);
-			void this.saveData(this.settings);
-		});
-
-		this.applyShift(this.settings.shift);
+		this.applySettings();
 	}
 
 	onunload() {
 		document.body.classList.remove(BODY_CLASS);
 		this.styleEl?.remove();
 		this.styleEl = null;
-		this.sliderEl = null;
-		this.badgeEl = null;
+		this.statusBarControls = null;
+	}
+
+	setShift(value: number) {
+		this.settings.shift = clamp(value);
+		this.applySettings();
+		void this.saveSettings();
+	}
+
+	setWidth(value: number) {
+		this.settings.width = clamp(value);
+		this.applySettings();
+		void this.saveSettings();
+	}
+
+	/** Pushes the current settings to the CSS variables and the status bar. */
+	applySettings() {
+		this.updateStyleElement();
+		this.statusBarControls?.refresh();
+	}
+
+	/** Saves the current settings to the plugin's `data.json`. */
+	async saveSettings() {
+		await this.saveData(this.settings);
 	}
 
 	private injectStyleElement() {
 		this.styleEl = document.head.createEl('style', {
 			attr: { id: STYLE_ELEMENT_ID },
 		});
-		this.updateStyleElement(this.settings.shift);
+		this.updateStyleElement();
 	}
 
-	private updateStyleElement(shift: number) {
+	private updateStyleElement() {
 		if (this.styleEl) {
-			this.styleEl.textContent = `body.${BODY_CLASS} { ${CSS_VARIABLE}: ${this.shiftToPercent(shift)}%; }`;
+			const shiftPercent = (this.settings.shift / 100) * MAX_SHIFT_PERCENT;
+			this.styleEl.textContent =
+				`body.${BODY_CLASS} { ${SHIFT_VARIABLE}: ${shiftPercent}%; ` +
+				`${WIDTH_VARIABLE}: ${this.settings.width}%; }`;
 		}
 	}
+}
 
-	private shiftToPercent(shift: number): number {
-		return (shift / 100) * MAX_SHIFT_PERCENT;
+function clamp(value: number): number {
+	if (Number.isNaN(value)) {
+		return 0;
 	}
-
-	private applyShift(shift: number) {
-		const clamped = Math.min(100, Math.max(0, shift));
-		this.settings.shift = clamped;
-		if (this.sliderEl) {
-			this.sliderEl.value = String(clamped);
-		}
-		if (this.badgeEl) {
-			this.badgeEl.setText(String(clamped));
-		}
-		this.updateStyleElement(clamped);
-	}
+	return Math.min(100, Math.max(0, value));
 }
