@@ -6,13 +6,13 @@ available in the app when your plugin is enabled.
 */
 
 /* Text layout controls, driven by the status bar sliders.
-   The injected <style> element sets --text-placement-shift (already capped at
-   the pane's remaining space, 100% - width) and --text-placement-width on
+   The injected <style> element sets --text-placement-shift (raw 0-100% of the
+   pane, independent of width) and --text-placement-width on
    body.text-placement, plus Obsidian's native --file-line-width/--line-width
    so the width applies through Obsidian's own text-block rules in both editor
-   modes. The shift is applied as a left margin, never as a relative offset, so
-   the text block keeps its configured width, always stays inside the pane,
-   and never causes a horizontal scrollbar. */
+   modes. The shift is applied as a left margin, never as a relative offset.
+   Shift and width are independent; if a shifted block would overflow the
+   pane, Obsidian's word wrap handles the worst case. */
 
 body.text-placement .markdown-source-view.mod-cm6 .cm-content,
 body.text-placement .markdown-preview-view .markdown-preview-sizer {

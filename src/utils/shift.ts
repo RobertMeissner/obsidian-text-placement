@@ -11,8 +11,7 @@ export const LINE_WIDTH_VARIABLE = '--line-width';
 export const SLIDER_MIN = 0;
 export const SLIDER_MAX = 100;
 // The shift slider maps 0-100 to 0-100% of the pane: the block can be placed
-// anywhere horizontally. clampedShift still caps it at 100 - width so the
-// block never overflows the pane.
+// anywhere horizontally, independent of the configured width.
 export const MAX_SHIFT_PERCENT = 100;
 
 export function clampShift(value: number): number {
@@ -26,20 +25,9 @@ export function shiftToPercent(shift: number): number {
 	return (shift / SLIDER_MAX) * MAX_SHIFT_PERCENT;
 }
 
-/**
- * Shift actually applied: the block keeps its configured width and is only
- * moved within the pane, so the shift is capped at the remaining space
- * (100% - width). At 100% width there is no room to shift and the block
- * stays full width; the block never overflows the pane.
- */
-export function clampedShift(shift: number, width: number): number {
-	return Math.min(shiftToPercent(shift), Math.max(0, 100 - width));
-}
-
 export function buildStyleRule(shift: number, width: number): string {
-	const appliedShift = clampedShift(shift, width);
 	return (
-		`body.${BODY_CLASS} { ${SHIFT_VARIABLE}: ${appliedShift}%; ` +
+		`body.${BODY_CLASS} { ${SHIFT_VARIABLE}: ${shiftToPercent(shift)}%; ` +
 		`${WIDTH_VARIABLE}: ${width}%; ` +
 		`${FILE_LINE_WIDTH_VARIABLE}: ${width}%; ${LINE_WIDTH_VARIABLE}: ${width}%; }`
 	);

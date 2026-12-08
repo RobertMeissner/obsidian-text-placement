@@ -11,7 +11,6 @@ import {
 	WIDTH_VARIABLE,
 	buildStyleRule,
 	clampShift,
-	clampedShift,
 	shiftToPercent,
 } from '../src/utils/shift';
 
@@ -56,19 +55,6 @@ describe('clampShift', () => {
 	});
 });
 
-describe('clampedShift', () => {
-	test('applies the full shift when there is room left of the block', () => {
-		assert.equal(clampedShift(40, 60), 40);
-		assert.equal(clampedShift(0, 100), 0);
-	});
-
-	test('caps the shift at the remaining pane space so the block never overflows', () => {
-		assert.equal(clampedShift(100, 80), 20);
-		assert.equal(clampedShift(100, 20), 80);
-		assert.equal(clampedShift(100, 100), 0);
-	});
-});
-
 describe('buildStyleRule', () => {
 	test('targets the plugin body class and sets the shift and width variables', () => {
 		const rule = buildStyleRule(40, 60);
@@ -77,9 +63,9 @@ describe('buildStyleRule', () => {
 		assert.ok(rule.includes(`${WIDTH_VARIABLE}: 60%`));
 	});
 
-	test('caps the emitted shift at the remaining space and drives native line-width variables with the width', () => {
+	test('emits the raw shift and drives native line-width variables with the width', () => {
 		const rule = buildStyleRule(100, 80);
-		assert.ok(rule.includes(`${SHIFT_VARIABLE}: 20%`));
+		assert.ok(rule.includes(`${SHIFT_VARIABLE}: 100%`));
 		assert.ok(rule.includes(`${WIDTH_VARIABLE}: 80%`));
 		assert.ok(rule.includes(`${FILE_LINE_WIDTH_VARIABLE}: 80%`));
 		assert.ok(rule.includes(`${LINE_WIDTH_VARIABLE}: 80%`));
