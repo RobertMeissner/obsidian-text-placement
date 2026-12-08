@@ -34,7 +34,7 @@ The tools:
 1. Build the plugin (see below) or download `main.js`, `manifest.json`, and
    `styles.css` from the latest release.
 2. Copy the three files into your vault at
-   `.obsidian/plugins/writing-tools/`.
+   `.obsidian/plugins/text-placement/`.
 3. Reload Obsidian and enable **Text Placement** in
    **Settings → Community plugins**.
 
@@ -62,7 +62,7 @@ The build outputs `main.js` at the repository root, as the sample plugin
 template requires: the release artifacts (`main.js`, `manifest.json`,
 `styles.css`) live at the top level of the plugin folder, which is why
 `main.js` is gitignored and you copy the root files into
-`.obsidian/plugins/writing-tools/`.
+`.obsidian/plugins/text-placement/`.
 
 ## Contributing
 

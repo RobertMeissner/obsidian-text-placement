@@ -1,10 +1,10 @@
 # Text Placement — agent context
 
-Obsidian community plugin `writing-tools` (repo `obsidian-text-placement`, in-app name
+Obsidian community plugin `text-placement` (repo `obsidian-text-placement`, in-app name
 "Text Placement"): small tools whose domain is positioning the text block relative to
-the viewport (horizontal shift, text width, and future placement tools). The plugin
-`id` stays `writing-tools` — it must never change after release — while the repo and
-display name use the text-placement branding. Content analysis — readability scores,
+the viewport (horizontal shift, text width, and future placement tools). The id was set
+to `text-placement` before the first release; it must never change from now on.
+Content analysis — readability scores,
 sentence linting, filler-word highlighting — is out of scope and belongs to dedicated
 plugins.
 The first tool is a status bar slider (0–100) that shifts note text horizontally by
@@ -24,7 +24,7 @@ not aspirational.
   `eslint` + `eslint-plugin-obsidianmd`. Do not add runtime dependencies.
 - CI (`.github/workflows/lint.yml`) runs `npm run build`, `npm test`, and `npm run lint`
   on every push/PR across Node 20, 22, 24. Keep the code compatible with all three.
-- `manifest.json`: id `writing-tools`, name "Text Placement", version `1.0.0` (SemVer
+- `manifest.json`: id `text-placement`, name "Text Placement", version `1.0.0` (SemVer
   `x.y.z` only), `minAppVersion` `1.4.0`, `isDesktopOnly: false` — the plugin **must
   stay mobile-safe**.
 - Release artifacts are `main.js`, `manifest.json`, `styles.css` at the repo root.
@@ -48,7 +48,7 @@ framework dependency). `npm test` bundles them with `esbuild.test.mjs` into
 feature logic in pure modules under `src/` (e.g. `src/utils/`, `src/settings.ts`) so
 tests never need the Obsidian runtime. CI runs `npm test`, so tests are required to
 pass. Manual smoke test in Obsidian itself: run `npm run build`, copy
-`main.js`, `manifest.json`, `styles.css` into `<vault>/.obsidian/plugins/writing-tools/`,
+`main.js`, `manifest.json`, `styles.css` into `<vault>/.obsidian/plugins/text-placement/`,
 reload Obsidian, enable **Text Placement** in **Settings → Community plugins**, and
 verify the slider shifts text in both Live Preview/Source and Reading mode and that the
 value survives a reload.
@@ -210,7 +210,7 @@ the [sample plugin](https://github.com/obsidianmd/obsidian-sample-plugin):
 ## Troubleshooting
 
 - Plugin doesn't load after build: ensure `main.js` and `manifest.json` are at the top
-  level of `<Vault>/.obsidian/plugins/writing-tools/`.
+  level of `<Vault>/.obsidian/plugins/text-placement/`.
 - Build issues: if `main.js` is missing, run `npm run build` or `npm run dev`.
 - Commands not appearing: verify `addCommand` runs after `onload` and IDs are unique.
 - Settings not persisting: ensure `loadData`/`saveData` are awaited and the UI re-renders
