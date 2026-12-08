@@ -8,8 +8,8 @@ Content analysis — readability scores,
 sentence linting, filler-word highlighting — is out of scope and belongs to dedicated
 plugins.
 The first tool is a status bar slider (0–100) that shifts note text horizontally by
-0–50% of the editor pane (the block's width shrinks by the shift, so it never
-overflows the pane). This file is the single
+0–50% of the editor pane (the shift is capped at the pane space left of the block,
+so it never overflows the pane). This file is the single
 source of truth for how agents work in this repo. Keep it versioned with the code and update it
 whenever a convention below changes. Do not duplicate `README.md` here.
 
@@ -156,8 +156,9 @@ export default class WritingToolsPlugin extends Plugin {
   `body.text-placement` by an injected `<style>` element; `styles.css` applies it as a
   left margin (not a relative offset, which caused horizontal overflow) to
   `.cm-content` (Live Preview/Source) and `.markdown-preview-sizer` (Reading mode).
-  The applied width is `--text-placement-effective-width` = width − shift (clamped at
-  0), so the block always stays inside the pane and no horizontal scrollbar appears.
+  The emitted shift is already clamped to the remaining pane space (100% − width, see
+  `clampedShift`), so the block keeps its configured width, always stays inside the
+  pane, and no horizontal scrollbar appears — at 100% width the text stays full width.
   Slider value 0–100 maps to value/2 percent. The width is
   `--text-placement-width`, applied both as a direct `max-width` and by setting
   Obsidian's native `--file-line-width`/`--line-width` (the same mechanism as
