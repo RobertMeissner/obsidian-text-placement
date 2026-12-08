@@ -5,12 +5,12 @@ import {
 	WritingToolsSettingTab,
 } from './settings';
 import { registerStatusBarControls, StatusBarControls } from './statusBar';
-
-const BODY_CLASS = 'writing-tools';
-const STYLE_ELEMENT_ID = 'writing-tools-style';
-const SHIFT_VARIABLE = '--writing-tools-shift';
-const WIDTH_VARIABLE = '--writing-tools-width';
-const MAX_SHIFT_PERCENT = 50;
+import {
+	BODY_CLASS,
+	STYLE_ELEMENT_ID,
+	buildStyleRule,
+	clampShift,
+} from './utils/shift';
 
 export default class WritingToolsPlugin extends Plugin {
 	settings: WritingToolsSettings = DEFAULT_SETTINGS;
@@ -41,13 +41,13 @@ export default class WritingToolsPlugin extends Plugin {
 	}
 
 	setShift(value: number) {
-		this.settings.shift = clamp(value);
+		this.settings.shift = clampShift(value);
 		this.applySettings();
 		void this.saveSettings();
 	}
 
 	setWidth(value: number) {
-		this.settings.width = clamp(value);
+		this.settings.width = clampShift(value);
 		this.applySettings();
 		void this.saveSettings();
 	}
@@ -78,17 +78,10 @@ export default class WritingToolsPlugin extends Plugin {
 
 	private updateStyleElement() {
 		if (this.styleEl) {
-			const shiftPercent = (this.settings.shift / 100) * MAX_SHIFT_PERCENT;
-			this.styleEl.textContent =
-				`body.${BODY_CLASS} { ${SHIFT_VARIABLE}: ${shiftPercent}%; ` +
-				`${WIDTH_VARIABLE}: ${this.settings.width}%; }`;
+			this.styleEl.textContent = buildStyleRule(
+				this.settings.shift,
+				this.settings.width,
+			);
 		}
 	}
-}
-
-function clamp(value: number): number {
-	if (Number.isNaN(value)) {
-		return 0;
-	}
-	return Math.min(100, Math.max(0, value));
 }
