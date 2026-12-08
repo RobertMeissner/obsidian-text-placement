@@ -63,3 +63,7 @@ Contributions or tool suggestions are welcome. To propose a change, open an issu
 ## API Documentation
 
 See https://docs.obsidian.md
+
+## Disclaimer
+
+Mostly written by Mistral, reviewed by me.
