@@ -20,7 +20,7 @@ export function registerStatusBarControls(
 	plugin: WritingToolsPlugin,
 ): StatusBarControls {
 	const item = plugin.addStatusBarItem();
-	item.addClass('writing-tools-status-bar');
+	item.addClass('text-placement-status-bar');
 	setIcon(item, 'sliders-horizontal');
 	item.setAttr('aria-label', 'Writing tools');
 	item.setAttr('title', 'Writing tools');
@@ -36,7 +36,7 @@ export function registerStatusBarControls(
 	};
 
 	const buildPopover = (): HTMLElement => {
-		const el = item.createDiv({ cls: 'writing-tools-popover' });
+		const el = item.createDiv({ cls: 'text-placement-popover' });
 
 		shiftRow = createSliderRow(el, 'Text shift');
 		widthRow = createSliderRow(el, 'Text width');
@@ -49,12 +49,12 @@ export function registerStatusBarControls(
 		});
 		widthRow.badge.addEventListener('click', () => plugin.setWidth(100));
 
-		const alignRow = el.createDiv({ cls: 'writing-tools-popover-row' });
-		alignRow.createSpan({ cls: 'writing-tools-popover-label', text: 'Align' });
-		const group = alignRow.createDiv({ cls: 'writing-tools-align-group' });
+		const alignRow = el.createDiv({ cls: 'text-placement-popover-row' });
+		alignRow.createSpan({ cls: 'text-placement-popover-label', text: 'Align' });
+		const group = alignRow.createDiv({ cls: 'text-placement-align-group' });
 		for (const align of ALIGNMENTS) {
 			const button = group.createEl('button', {
-				cls: 'writing-tools-align-button',
+				cls: 'text-placement-align-button',
 				text: align,
 			});
 			button.addEventListener('click', () => plugin.setAlign(align));
@@ -101,16 +101,16 @@ export function registerStatusBarControls(
 }
 
 function createSliderRow(container: HTMLElement, label: string): SliderRow {
-	const row = container.createDiv({ cls: 'writing-tools-popover-row' });
-	row.createSpan({ cls: 'writing-tools-popover-label', text: label });
+	const row = container.createDiv({ cls: 'text-placement-popover-row' });
+	row.createSpan({ cls: 'text-placement-popover-label', text: label });
 	const slider = row.createEl('input', {
 		type: 'range',
-		cls: 'writing-tools-slider',
+		cls: 'text-placement-slider',
 	});
 	slider.min = '0';
 	slider.max = '100';
 	slider.setAttr('aria-label', label);
-	const badge = row.createSpan({ cls: 'writing-tools-badge' });
+	const badge = row.createSpan({ cls: 'text-placement-badge' });
 	return { slider, badge };
 }
 

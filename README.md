@@ -1,4 +1,4 @@
-# Writing Tools
+# Text Placement
 
 Small tools for [Obsidian](https://obsidian.md) that position your text block
 in the editor viewport. Content analysis (readability scores, sentence
@@ -24,7 +24,7 @@ The tools:
   next launch.
 - Clicking a badge resets that slider to its default (shift 0, width 100)
   and saves.
-- The same settings are available in **Settings → Writing Tools**, grouped
+- The same settings are available in **Settings → Text Placement**, grouped
   per tool: an enable toggle with its slider below it. A disabled tool
   resets to its default (shift 0, width 100%), its slider is hidden in the
   settings tab, and its slider in the status bar menu is greyed out.
@@ -34,19 +34,19 @@ The tools:
 1. Build the plugin (see below) or download `main.js`, `manifest.json`, and
    `styles.css` from the latest release.
 2. Copy the three files into your vault at
-   `.obsidian/plugins/writing-tools/`.
-3. Reload Obsidian and enable **Writing Tools** in
+   `.obsidian/plugins/text-placement/`.
+3. Reload Obsidian and enable **Text Placement** in
    **Settings → Community plugins**.
 
 ## Usage
 
-- Click the **Writing tools** icon in the bottom status bar to open the
+- Click the **Text Placement** icon in the bottom status bar to open the
   menu. Drag the **shift** slider to move the note text to the right;
   drag the **width** slider to narrow or widen the text.
 - The badges show the current values (0–100). Click a badge to reset it.
 - Pick **left**, **center**, or **right** to align the text block in the
   pane.
-- Alternatively, adjust all values in **Settings → Writing Tools**.
+- Alternatively, adjust all values in **Settings → Text Placement**.
 
 ## Development
 
@@ -62,7 +62,7 @@ The build outputs `main.js` at the repository root, as the sample plugin
 template requires: the release artifacts (`main.js`, `manifest.json`,
 `styles.css`) live at the top level of the plugin folder, which is why
 `main.js` is gitignored and you copy the root files into
-`.obsidian/plugins/writing-tools/`.
+`.obsidian/plugins/text-placement/`.
 
 ## Contributing
 
