@@ -1,7 +1,7 @@
 {
-	"name": "writing-helpers",
+	"name": "writing-tools",
 	"version": "1.0.0",
-	"description": "Obsidian plugin that adds a status bar slider to shift note text horizontally",
+	"description": "A collection of small writing tools for Obsidian, starting with a status bar slider to shift note text horizontally",
 	"main": "main.js",
 	"type": "module",
 	"scripts": {
