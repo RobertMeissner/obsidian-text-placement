@@ -9,14 +9,17 @@ import { registerStatusBarControls, StatusBarControls } from './statusBar';
 import { ALIGNMENTS, alignmentClass, type TextAlign } from './utils/align';
 import {
 	BODY_CLASS,
-	STYLE_ELEMENT_ID,
-	buildStyleRule,
+	FILE_LINE_WIDTH_VARIABLE,
+	LINE_WIDTH_VARIABLE,
+	SHIFT_VARIABLE,
+	WIDTH_VARIABLE,
 	clampShift,
+	styleVariables,
 } from './utils/shift';
 
 export default class TextPlacementPlugin extends Plugin {
 	settings: TextPlacementSettings = DEFAULT_SETTINGS;
-	private styleEls = new Map<Window, HTMLStyleElement>();
+	private windows = new Set<Window>();
 	private statusBarControls: StatusBarControls | null = null;
 
 	async onload() {
@@ -46,7 +49,7 @@ export default class TextPlacementPlugin extends Plugin {
 	}
 
 	onunload() {
-		for (const win of this.styleEls.keys()) {
+		for (const win of this.windows) {
 			this.removeFromWindow(win);
 		}
 		this.statusBarControls = null;
@@ -89,7 +92,7 @@ export default class TextPlacementPlugin extends Plugin {
 
 	/** Pushes the current settings to the CSS variables and the status bar. */
 	applySettings() {
-		this.updateStyleElements();
+		this.updateStyleVariables();
 		this.updateAlignClasses();
 		this.statusBarControls?.refresh();
 	}
@@ -114,39 +117,47 @@ export default class TextPlacementPlugin extends Plugin {
 	}
 
 	private applyToWindow(win: Window) {
-		if (this.styleEls.has(win)) {
+		if (this.windows.has(win)) {
 			return;
 		}
 		win.document.body.classList.add(BODY_CLASS);
+		this.windows.add(win);
 		this.updateAlignClass(win);
-		const styleEl = win.document.head.createEl('style', {
-			attr: { id: STYLE_ELEMENT_ID },
-		});
-		this.styleEls.set(win, styleEl);
-		this.updateStyleElements();
+		this.updateStyleVariables();
 	}
 
 	private removeFromWindow(win: Window) {
-		win.document.body.classList.remove(BODY_CLASS);
-		this.styleEls.get(win)?.remove();
-		this.styleEls.delete(win);
+		const body = win.document.body;
+		body.classList.remove(BODY_CLASS);
+		for (const name of [
+			SHIFT_VARIABLE,
+			WIDTH_VARIABLE,
+			FILE_LINE_WIDTH_VARIABLE,
+			LINE_WIDTH_VARIABLE,
+		]) {
+			body.style.removeProperty(name);
+		}
+		this.windows.delete(win);
 	}
 
-	private updateStyleElements() {
+	private updateStyleVariables() {
 		const shift = this.settings.shiftEnabled
 			? this.settings.shift
 			: DEFAULT_SETTINGS.shift;
 		const width = this.settings.widthEnabled
 			? this.settings.width
 			: DEFAULT_SETTINGS.width;
-		const rule = buildStyleRule(shift, width);
-		for (const styleEl of this.styleEls.values()) {
-			styleEl.textContent = rule;
+		const variables = styleVariables(shift, width);
+		for (const win of this.windows) {
+			const style = win.document.body.style;
+			for (const [name, value] of Object.entries(variables)) {
+				style.setProperty(name, value);
+			}
 		}
 	}
 
 	private updateAlignClasses() {
-		for (const win of this.styleEls.keys()) {
+		for (const win of this.windows) {
 			this.updateAlignClass(win);
 		}
 	}

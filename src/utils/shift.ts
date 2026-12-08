@@ -1,5 +1,4 @@
 export const BODY_CLASS = 'text-placement';
-export const STYLE_ELEMENT_ID = 'text-placement-style';
 export const SHIFT_VARIABLE = '--text-placement-shift';
 export const WIDTH_VARIABLE = '--text-placement-width';
 
@@ -27,10 +26,16 @@ export function shiftToPercent(shift: number): number {
 	return (shift / SLIDER_MAX) * MAX_SHIFT_PERCENT;
 }
 
-export function buildStyleRule(shift: number, width: number): string {
-	return (
-		`body.${BODY_CLASS} { ${SHIFT_VARIABLE}: ${shiftToPercent(shift)}%; ` +
-		`${WIDTH_VARIABLE}: ${width}%; ` +
-		`${FILE_LINE_WIDTH_VARIABLE}: ${width}%; ${LINE_WIDTH_VARIABLE}: ${width}%; }`
-	);
+// CSS custom properties are set as inline styles on body.text-placement;
+// creating a <style> element is not allowed in Obsidian plugins.
+export function styleVariables(
+	shift: number,
+	width: number,
+): Record<string, string> {
+	return {
+		[SHIFT_VARIABLE]: `${shiftToPercent(shift)}%`,
+		[WIDTH_VARIABLE]: `${width}%`,
+		[FILE_LINE_WIDTH_VARIABLE]: `${width}%`,
+		[LINE_WIDTH_VARIABLE]: `${width}%`,
+	};
 }

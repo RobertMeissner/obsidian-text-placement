@@ -74,10 +74,10 @@ value survives a reload.
 - Build DOM with `createEl`/`createDiv`/`createSpan` and friends — never `innerHTML`,
   `outerHTML`, or `insertAdjacentHTML`. Clean up with `el.empty()`.
 - Styling goes in `styles.css` as CSS classes using Obsidian CSS variables
-  (`var(--…)`); no hardcoded colors/sizes in TS. Sole exception: the injected
-  `<style>` element that sets the `--text-placement-shift` variable on
-  `body.text-placement` (eslint rule `obsidianmd/no-forbidden-elements` is disabled for
-  `src/main.ts` for exactly this reason).
+  (`var(--…)`); no hardcoded colors/sizes in TS. Runtime values (the slider
+  shift/width) are exposed as CSS custom properties set as inline styles on
+  `body.text-placement` via `body.style.setProperty()` — never create or attach
+  `<style>` elements (eslint rule `obsidianmd/no-forbidden-elements` forbids it).
 - Use `this.app`, never the global `app`/`window.app`. Register everything needing
   cleanup with `this.registerEvent`/`registerDomEvent`/`registerInterval`; remove
   injected DOM in `onunload`. Persist settings via `loadData()`/`saveData()` only.
@@ -153,7 +153,7 @@ export default class TextPlacementPlugin extends Plugin {
 ## Architectural decisions
 
 - The shift is a CSS variable `--text-placement-shift` (0–100%) set on
-  `body.text-placement` by an injected `<style>` element; `styles.css` applies it as a
+  `body.text-placement` as an inline style (`body.style.setProperty`); `styles.css` applies it as a
   left margin (not a relative offset, which caused horizontal overflow) to
   `.cm-content` (Live Preview/Source) and `.markdown-preview-sizer` (Reading mode).
   The emitted shift is the raw slider percentage (no clamping by width), so the block
