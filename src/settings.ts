@@ -14,7 +14,7 @@ import { clampShift } from './utils/shift';
 
 /** The settings this plugin saves. */
 export interface WritingToolsSettings {
-	/** Horizontal shift of the note text, 0-100 (maps to 0-50% of the pane). */
+	/** Horizontal shift of the note text, 0-100 (maps to the same percentage of the pane). */
 	shift: number;
 	/** Width of the note text as a percentage of the editor pane, 0-100. */
 	width: number;
@@ -80,7 +80,7 @@ export class WritingToolsSettingTab extends PluginSettingTab {
 			},
 			{
 				name: 'Text shift',
-				desc: 'Shift the note text to the right. 0-100 maps to a 0-50% shift of the editor pane.',
+				desc: 'Shift the note text to the right. 0-100 maps to the same percentage of the editor pane.',
 				control: {
 					type: 'slider',
 					key: 'shift',
@@ -153,7 +153,7 @@ export class WritingToolsSettingTab extends PluginSettingTab {
 		shiftSlider = new Setting(containerEl)
 			.setName('Text shift')
 			.setDesc(
-				'Shift the note text to the right. 0-100 maps to a 0-50% shift of the editor pane.',
+				'Shift the note text to the right. 0-100 maps to the same percentage of the editor pane.',
 			)
 			.addSlider((slider) =>
 				slider

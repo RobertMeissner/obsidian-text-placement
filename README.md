@@ -6,7 +6,7 @@ linting, filler words) deliberately lives in dedicated plugins, not here.
 
 The tools:
 
-- **Text shift** — moves the text block to the right (0–50% of the editor
+- **Text shift** — moves the text block to the right (0–100% of the editor
   pane) without changing its width. The shift is capped at the pane space
   left of the block, so at 100% width the text stays full width and the
   block never overflows or causes a horizontal scrollbar.

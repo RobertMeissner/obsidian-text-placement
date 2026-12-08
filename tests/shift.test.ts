@@ -20,16 +20,17 @@ describe('shiftToPercent', () => {
 		assert.equal(shiftToPercent(0), 0);
 	});
 
-	test('maps slider 100 to the maximum shift of 50%', () => {
+	test('maps slider 100 to the full pane width', () => {
 		assert.equal(shiftToPercent(100), MAX_SHIFT_PERCENT);
+		assert.equal(MAX_SHIFT_PERCENT, 100);
 	});
 
-	test('maps slider 50 to half of the maximum shift', () => {
-		assert.equal(shiftToPercent(50), 25);
+	test('maps slider 50 to half the pane', () => {
+		assert.equal(shiftToPercent(50), 50);
 	});
 
-	test('maps slider 1 to 0.5%', () => {
-		assert.equal(shiftToPercent(1), 0.5);
+	test('maps slider 1 to 1%', () => {
+		assert.equal(shiftToPercent(1), 1);
 	});
 });
 
@@ -57,12 +58,13 @@ describe('clampShift', () => {
 
 describe('clampedShift', () => {
 	test('applies the full shift when there is room left of the block', () => {
-		assert.equal(clampedShift(40, 60), 20);
+		assert.equal(clampedShift(40, 60), 40);
 		assert.equal(clampedShift(0, 100), 0);
 	});
 
 	test('caps the shift at the remaining pane space so the block never overflows', () => {
 		assert.equal(clampedShift(100, 80), 20);
+		assert.equal(clampedShift(100, 20), 80);
 		assert.equal(clampedShift(100, 100), 0);
 	});
 });
@@ -71,7 +73,7 @@ describe('buildStyleRule', () => {
 	test('targets the plugin body class and sets the shift and width variables', () => {
 		const rule = buildStyleRule(40, 60);
 		assert.ok(rule.includes(`body.${BODY_CLASS}`));
-		assert.ok(rule.includes(`${SHIFT_VARIABLE}: 20%`));
+		assert.ok(rule.includes(`${SHIFT_VARIABLE}: 40%`));
 		assert.ok(rule.includes(`${WIDTH_VARIABLE}: 60%`));
 	});
 
