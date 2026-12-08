@@ -5,9 +5,9 @@ note text horizontally by 0–50% of the editor pane. This file is the single so
 truth for how agents work in this repo. Keep it versioned with the code and update it
 whenever a convention below changes. Do not duplicate `README.md` here.
 
-Context is layered (per Russ Miles, "Engineering the Context"): stack → conventions →
-architectural decisions → rationale → threat model. The leverage is in the middle
-layers; write rules that are precise and checkable, not aspirational.
+Context is layered: stack → conventions → architectural decisions → rationale → threat
+model. The leverage is in the middle layers; write rules that are precise and checkable,
+not aspirational.
 
 ## Stack
 
@@ -110,5 +110,3 @@ the [sample plugin](https://github.com/obsidianmd/obsidian-sample-plugin):
 - Submit your plugin: https://docs.obsidian.md/Plugins/Releasing/Submit+your+plugin
 - Community catalog: https://github.com/obsidianmd/obsidian-releases
 - API docs: https://docs.obsidian.md
-- Russ Miles, "Engineering the Context" (five layers of context):
-  https://engineeringagents.substack.com/p/engineering-the-context
