@@ -7,7 +7,9 @@ available in the app when your plugin is enabled.
 
 /* Text layout controls, driven by the status bar sliders.
    The --text-placement-shift and --text-placement-width variables are set on
-   body.text-placement by an injected <style> element.
+   body.text-placement by an injected <style> element, which also sets
+   Obsidian's native --file-line-width/--line-width so the width applies
+   through Obsidian's own text-block rules in both editor modes.
    The shift is a relative offset, so the whole text block moves right
    without shrinking its width; the width caps the block at a percentage
    of the editor pane and keeps it centered. */

@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import {
 	BODY_CLASS,
+	FILE_LINE_WIDTH_VARIABLE,
+	LINE_WIDTH_VARIABLE,
 	MAX_SHIFT_PERCENT,
 	SHIFT_VARIABLE,
 	SLIDER_MAX,
@@ -53,17 +55,24 @@ describe('clampShift', () => {
 });
 
 describe('buildStyleRule', () => {
-	test('targets the plugin body class and sets both CSS variables', () => {
+	test('targets the plugin body class and sets the shift and width variables', () => {
 		const rule = buildStyleRule(40, 80);
 		assert.ok(rule.includes(`body.${BODY_CLASS}`));
 		assert.ok(rule.includes(`${SHIFT_VARIABLE}: 20%`));
 		assert.ok(rule.includes(`${WIDTH_VARIABLE}: 80%`));
 	});
 
+	test('also drives Obsidian native line-width variables so the width wins the cascade', () => {
+		const rule = buildStyleRule(40, 80);
+		assert.ok(rule.includes(`${FILE_LINE_WIDTH_VARIABLE}: 80%`));
+		assert.ok(rule.includes(`${LINE_WIDTH_VARIABLE}: 80%`));
+	});
+
 	test('produces a zero-shift, full-width rule for the defaults', () => {
 		assert.equal(
 			buildStyleRule(0, 100),
-			`body.${BODY_CLASS} { ${SHIFT_VARIABLE}: 0%; ${WIDTH_VARIABLE}: 100%; }`,
+			`body.${BODY_CLASS} { ${SHIFT_VARIABLE}: 0%; ${WIDTH_VARIABLE}: 100%; ` +
+				`${FILE_LINE_WIDTH_VARIABLE}: 100%; ${LINE_WIDTH_VARIABLE}: 100%; }`,
 		);
 	});
 });

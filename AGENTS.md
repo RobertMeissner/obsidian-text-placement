@@ -155,8 +155,13 @@ export default class WritingToolsPlugin extends Plugin {
   `body.text-placement` by an injected `<style>` element; `styles.css` applies it as a
   relative `left` offset to `.cm-content` (Live Preview/Source) and
   `.markdown-preview-sizer` (Reading mode), so the whole text block moves right without
-  shrinking its width. Slider value 0–100 maps to value/2 percent. This keeps the
-  feature themeable and working in both editor modes without touching the editor.
+  shrinking its width. Slider value 0–100 maps to value/2 percent. The width is
+  `--text-placement-width`, applied both as a direct `max-width` and by setting
+  Obsidian's native `--file-line-width`/`--line-width` (the same mechanism as
+  obsidian-editor-width-slider): the native variables win the cascade against Obsidian's
+  own readable-line-length rules, which otherwise cap the block at the default
+  ~half-pane width even at 100%. This keeps the feature themeable and working in both
+  editor modes without touching the editor.
 - The slider value is persisted in plugin data and restored on load; clicking the
   badge resets it to 0.
 - The status bar shows a single icon (not sliders): clicking it opens a popover
