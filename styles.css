@@ -3,6 +3,44 @@
 This CSS file will be included with your plugin, and
 available in the app when your plugin is enabled.
 
-If your plugin does not need CSS, delete this file.
-
 */
+
+/* Horizontal shift of the note text, driven by the status bar slider.
+   The --writing-helpers-shift variable is set on body.writing-helpers
+   by an injected <style> element (0% to 50% of the editor pane). */
+
+body.writing-helpers .markdown-source-view.mod-cm6 .cm-content {
+	padding-left: var(--writing-helpers-shift, 0%) !important;
+}
+
+body.writing-helpers .markdown-preview-view .markdown-preview-sizer {
+	padding-left: var(--writing-helpers-shift, 0%) !important;
+}
+
+/* Status bar item: slider + value badge */
+
+.writing-helpers-status-bar {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	padding: 0 8px;
+}
+
+.writing-helpers-slider {
+	width: 100px;
+	margin: 0;
+	cursor: pointer;
+}
+
+.writing-helpers-badge {
+	min-width: 2ch;
+	padding: 0 4px;
+	border-radius: 4px;
+	text-align: center;
+	font-size: var(--font-ui-smaller);
+	line-height: 1.4;
+	background-color: var(--interactive-accent);
+	color: var(--text-on-accent);
+	cursor: pointer;
+	user-select: none;
+}

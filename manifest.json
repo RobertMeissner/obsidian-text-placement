@@ -1,11 +1,10 @@
 {
-	"id": "sample-plugin",
-	"name": "Sample Plugin",
+	"id": "writing-helpers",
+	"name": "Writing Helpers",
 	"version": "1.0.0",
-	"minAppVersion": "1.0.0",
-	"description": "Demonstrates some of the capabilities of the Obsidian API.",
-	"author": "Obsidian",
-	"authorUrl": "https://obsidian.md",
-	"fundingUrl": "https://obsidian.md/pricing",
+	"minAppVersion": "1.4.0",
+	"description": "Adds a status bar slider that shifts note text horizontally, so you can recenter text that sits too far to the left.",
+	"author": "RobertMeissner",
+	"authorUrl": "https://github.com/RobertMeissner",
 	"isDesktopOnly": false
 }

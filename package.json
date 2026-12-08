@@ -1,7 +1,7 @@
 {
-	"name": "obsidian-sample-plugin",
+	"name": "writing-helpers",
 	"version": "1.0.0",
-	"description": "This is a sample plugin for Obsidian (https://obsidian.md)",
+	"description": "Obsidian plugin that adds a status bar slider to shift note text horizontally",
 	"main": "main.js",
 	"type": "module",
 	"scripts": {
