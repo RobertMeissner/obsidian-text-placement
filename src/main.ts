@@ -34,7 +34,10 @@ export default class WritingToolsPlugin extends Plugin {
 				this.removeFromWindow(win),
 			),
 		);
-		this.applyToWindow(activeWindow);
+		this.registerEvent(
+			this.app.workspace.on('layout-change', () => this.applyToAllWindows()),
+		);
+		this.applyToAllWindows();
 
 		this.statusBarControls = registerStatusBarControls(this);
 		this.addSettingTab(new WritingToolsSettingTab(this.app, this));
@@ -81,6 +84,14 @@ export default class WritingToolsPlugin extends Plugin {
 	/** Saves the current settings to the plugin's `data.json`. */
 	async saveSettings() {
 		await this.saveData(this.settings);
+	}
+
+	/** Applies the style to the main window and every already-open popout. */
+	private applyToAllWindows() {
+		this.applyToWindow(this.app.workspace.rootSplit.win);
+		this.app.workspace.iterateAllLeaves((leaf) =>
+			this.applyToWindow(leaf.view.containerEl.win),
+		);
 	}
 
 	private applyToWindow(win: Window) {
