@@ -1,20 +1,20 @@
 import { Plugin } from 'obsidian';
 
-const BODY_CLASS = 'writing-helpers';
-const STYLE_ELEMENT_ID = 'writing-helpers-style';
-const CSS_VARIABLE = '--writing-helpers-shift';
+const BODY_CLASS = 'writing-tools';
+const STYLE_ELEMENT_ID = 'writing-tools-style';
+const CSS_VARIABLE = '--writing-tools-shift';
 const MAX_SHIFT_PERCENT = 50;
 
-interface WritingHelpersSettings {
+interface WritingToolsSettings {
 	shift: number;
 }
 
-const DEFAULT_SETTINGS: WritingHelpersSettings = {
+const DEFAULT_SETTINGS: WritingToolsSettings = {
 	shift: 0,
 };
 
-export default class WritingHelpersPlugin extends Plugin {
-	settings: WritingHelpersSettings = DEFAULT_SETTINGS;
+export default class WritingToolsPlugin extends Plugin {
+	settings: WritingToolsSettings = DEFAULT_SETTINGS;
 	private styleEl: HTMLStyleElement | null = null;
 	private sliderEl: HTMLInputElement | null = null;
 	private badgeEl: HTMLSpanElement | null = null;
@@ -23,25 +23,25 @@ export default class WritingHelpersPlugin extends Plugin {
 		this.settings = Object.assign(
 			{},
 			DEFAULT_SETTINGS,
-			(await this.loadData()) as Partial<WritingHelpersSettings>,
+			(await this.loadData()) as Partial<WritingToolsSettings>,
 		);
 
 		document.body.classList.add(BODY_CLASS);
 		this.injectStyleElement();
 
 		const statusBarItemEl = this.addStatusBarItem();
-		statusBarItemEl.addClass('writing-helpers-status-bar');
+		statusBarItemEl.addClass('writing-tools-status-bar');
 
 		this.sliderEl = statusBarItemEl.createEl('input', {
 			type: 'range',
-			cls: 'writing-helpers-slider',
+			cls: 'writing-tools-slider',
 		});
 		this.sliderEl.min = '0';
 		this.sliderEl.max = '100';
 		this.sliderEl.setAttr('aria-label', 'Text shift');
 
 		this.badgeEl = statusBarItemEl.createSpan({
-			cls: 'writing-helpers-badge',
+			cls: 'writing-tools-badge',
 		});
 		this.badgeEl.setAttr('title', 'Click to reset the shift to 0');
 

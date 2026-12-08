@@ -6,33 +6,37 @@ available in the app when your plugin is enabled.
 */
 
 /* Horizontal shift of the note text, driven by the status bar slider.
-   The --writing-helpers-shift variable is set on body.writing-helpers
-   by an injected <style> element (0% to 50% of the editor pane). */
+   The --writing-tools-shift variable is set on body.writing-tools
+   by an injected <style> element (0% to 50% of the editor pane).
+   A relative offset moves the whole text block to the right without
+   shrinking its width, so lines do not get thinner. */
 
-body.writing-helpers .markdown-source-view.mod-cm6 .cm-content {
-	padding-left: var(--writing-helpers-shift, 0%) !important;
+body.writing-tools .markdown-source-view.mod-cm6 .cm-content {
+	position: relative !important;
+	left: var(--writing-tools-shift, 0%) !important;
 }
 
-body.writing-helpers .markdown-preview-view .markdown-preview-sizer {
-	padding-left: var(--writing-helpers-shift, 0%) !important;
+body.writing-tools .markdown-preview-view .markdown-preview-sizer {
+	position: relative !important;
+	left: var(--writing-tools-shift, 0%) !important;
 }
 
 /* Status bar item: slider + value badge */
 
-.writing-helpers-status-bar {
+.writing-tools-status-bar {
 	display: flex;
 	align-items: center;
 	gap: 6px;
 	padding: 0 8px;
 }
 
-.writing-helpers-slider {
+.writing-tools-slider {
 	width: 100px;
 	margin: 0;
 	cursor: pointer;
 }
 
-.writing-helpers-badge {
+.writing-tools-badge {
 	min-width: 2ch;
 	padding: 0 4px;
 	border-radius: 4px;
