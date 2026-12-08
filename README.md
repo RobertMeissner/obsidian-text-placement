@@ -1,9 +1,12 @@
 # Writing Tools
 
-A collection of small writing tools for [Obsidian](https://obsidian.md).
+A collection of small tools for [Obsidian](https://obsidian.md) that describe
+where your text block sits in the editor viewport. Content analysis
+(readability scores, sentence linting, filler words) deliberately lives in
+dedicated plugins, not here.
 
-The first tools are two sliders in the bottom status bar that control the
-layout of the note text:
+The first tools are two sliders in the bottom status bar that position the
+note text within the viewport:
 
 - **Text shift** — moves the whole text block to the right (0–50% of the
   editor pane) without changing the line width, so you can recenter text

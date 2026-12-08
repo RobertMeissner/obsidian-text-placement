@@ -1,9 +1,12 @@
 # Writing Tools — agent context
 
-Obsidian community plugin `writing-tools`: a collection of small writing tools. The
-first tool is a status bar slider (0–100) that shifts note text horizontally by 0–50%
-of the editor pane without shrinking the line width. This file is the single source of
-truth for how agents work in this repo. Keep it versioned with the code and update it
+Obsidian community plugin `writing-tools`: a collection of small writing tools whose
+domain is positioning the text block relative to the viewport (horizontal shift, text
+width, and future placement tools). Content analysis — readability scores, sentence
+linting, filler-word highlighting — is out of scope and belongs to dedicated plugins.
+The first tool is a status bar slider (0–100) that shifts note text horizontally by
+0–50% of the editor pane without shrinking the line width. This file is the single
+source of truth for how agents work in this repo. Keep it versioned with the code and update it
 whenever a convention below changes. Do not duplicate `README.md` here.
 
 Context is layered: stack → conventions → architectural decisions → rationale → threat
