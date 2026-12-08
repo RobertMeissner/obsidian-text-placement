@@ -102,12 +102,6 @@ body.text-placement.text-placement-align-right .markdown-preview-view .markdown-
 	cursor: pointer;
 }
 
-.text-placement-separator {
-	width: 1px;
-	height: 14px;
-	background-color: var(--background-modifier-border);
-}
-
 .text-placement-badge {
 	min-width: 2ch;
 	padding: 0 4px;

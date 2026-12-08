@@ -22,8 +22,8 @@ export function registerStatusBarControls(
 	const item = plugin.addStatusBarItem();
 	item.addClass('text-placement-status-bar');
 	setIcon(item, 'sliders-horizontal');
-	item.setAttr('aria-label', 'Writing tools');
-	item.setAttr('title', 'Writing tools');
+	item.setAttr('aria-label', 'Text Placement');
+	item.setAttr('title', 'Text Placement');
 
 	let popover: HTMLElement | null = null;
 	let shiftRow: SliderRow | null = null;
