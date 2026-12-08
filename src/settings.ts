@@ -1,4 +1,9 @@
-import { App, PluginSettingTab, Setting } from 'obsidian';
+import {
+	App,
+	PluginSettingTab,
+	Setting,
+	type SettingDefinitionItem,
+} from 'obsidian';
 import type WritingToolsPlugin from './main';
 
 /** The settings this plugin saves. */
@@ -24,7 +29,42 @@ export class WritingToolsSettingTab extends PluginSettingTab {
 		this.plugin = plugin;
 	}
 
-	/** Builds the tab's content each time the user opens it. */
+	/**
+	 * Declarative definitions used by Obsidian 1.13+ (also powers settings
+	 * search). Older versions fall back to {@link display}.
+	 */
+	override getSettingDefinitions(): SettingDefinitionItem[] {
+		return [
+			{
+				name: 'Text shift',
+				desc: 'Shift the note text to the right. 0-100 maps to a 0-50% shift of the editor pane.',
+				control: {
+					type: 'slider',
+					key: 'shift',
+					min: 0,
+					max: 100,
+					step: 1,
+					defaultValue: DEFAULT_SETTINGS.shift,
+					displayFormat: (value) => String(value),
+				},
+			},
+			{
+				name: 'Text width',
+				desc: 'Width of the note text as a percentage of the editor pane, where 100 is the full pane width.',
+				control: {
+					type: 'slider',
+					key: 'width',
+					min: 0,
+					max: 100,
+					step: 1,
+					defaultValue: DEFAULT_SETTINGS.width,
+					displayFormat: (value) => `${value}%`,
+				},
+			},
+		];
+	}
+
+	/** Classic rendering for Obsidian versions below 1.13. */
 	display(): void {
 		const { containerEl } = this;
 
@@ -39,7 +79,6 @@ export class WritingToolsSettingTab extends PluginSettingTab {
 				slider
 					.setLimits(0, 100, 1)
 					.setValue(this.plugin.settings.shift)
-					.setDynamicTooltip()
 					.onChange(async (value) => {
 						this.plugin.setShift(value);
 					}),
@@ -54,7 +93,6 @@ export class WritingToolsSettingTab extends PluginSettingTab {
 				slider
 					.setLimits(0, 100, 1)
 					.setValue(this.plugin.settings.width)
-					.setDynamicTooltip()
 					.onChange(async (value) => {
 						this.plugin.setWidth(value);
 					}),

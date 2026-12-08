@@ -58,6 +58,12 @@ export default class WritingToolsPlugin extends Plugin {
 		this.statusBarControls?.refresh();
 	}
 
+	/** Re-applies the settings after every save, including changes made in the settings tab. */
+	override async saveData(data: unknown): Promise<void> {
+		await super.saveData(data);
+		this.applySettings();
+	}
+
 	/** Saves the current settings to the plugin's `data.json`. */
 	async saveSettings() {
 		await this.saveData(this.settings);
