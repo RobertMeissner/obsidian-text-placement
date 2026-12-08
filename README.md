@@ -5,26 +5,27 @@ where your text block sits in the editor viewport. Content analysis
 (readability scores, sentence linting, filler words) deliberately lives in
 dedicated plugins, not here.
 
-The first tools are two sliders in the bottom status bar that position the
-note text within the viewport:
+The tools position the note's text block within the viewport:
 
 - **Text shift** — moves the whole text block to the right (0–50% of the
   editor pane) without changing the line width, so you can recenter text
   that sits too far to the left.
 - **Text width** — sets the width of the note text as a percentage of the
   editor pane (0–100%), like the Editor Width Slider plugin.
+- **Text alignment** — aligns the text block left, center, or right within
+  the editor pane.
 
 ## What it does
 
-- Adds two range sliders (0–100), each with a small value badge, to the
-  status bar.
+- Adds a single icon to the status bar. Clicking it opens a menu with the
+  **text shift** and **text width** sliders (0–100, each with a value
+  badge) and the **alignment** choices.
 - Applies in both Live Preview / Source mode and Reading mode.
-- Both values are persisted (`saveData`/`loadData`) and restored on the
+- All values are persisted (`saveData`/`loadData`) and restored on the
   next launch.
 - Clicking a badge resets that slider to its default (shift 0, width 100)
   and saves.
-- The same settings are available as sliders in
-  **Settings → Writing Tools**.
+- The same settings are available in **Settings → Writing Tools**.
 
 ## Install
 
@@ -37,10 +38,13 @@ note text within the viewport:
 
 ## Usage
 
-- Drag the **shift** slider in the bottom status bar to move the note text
-  to the right; drag the **width** slider to narrow or widen the text.
+- Click the **Writing tools** icon in the bottom status bar to open the
+  menu. Drag the **shift** slider to move the note text to the right;
+  drag the **width** slider to narrow or widen the text.
 - The badges show the current values (0–100). Click a badge to reset it.
-- Alternatively, adjust both values in **Settings → Writing Tools**.
+- Pick **left**, **center**, or **right** to align the text block in the
+  pane.
+- Alternatively, adjust all values in **Settings → Writing Tools**.
 
 ## Development
 

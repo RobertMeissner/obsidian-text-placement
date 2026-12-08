@@ -5,6 +5,12 @@ import {
 	type SettingDefinitionItem,
 } from 'obsidian';
 import type WritingToolsPlugin from './main';
+import {
+	DEFAULT_ALIGN,
+	isTextAlign,
+	type TextAlign,
+} from './utils/align';
+import { clampShift } from './utils/shift';
 
 /** The settings this plugin saves. */
 export interface WritingToolsSettings {
@@ -12,13 +18,27 @@ export interface WritingToolsSettings {
 	shift: number;
 	/** Width of the note text as a percentage of the editor pane, 0-100. */
 	width: number;
+	/** Horizontal alignment of the text block within the editor pane. */
+	align: TextAlign;
 }
 
 /** The value of each setting until the user changes it. */
 export const DEFAULT_SETTINGS: WritingToolsSettings = {
 	shift: 0,
 	width: 100,
+	align: DEFAULT_ALIGN,
 };
+
+/** Merges saved data over the defaults, validating every value. */
+export function mergeSettings(
+	saved: Partial<WritingToolsSettings> | null,
+): WritingToolsSettings {
+	return {
+		shift: clampShift(saved?.shift ?? DEFAULT_SETTINGS.shift),
+		width: clampShift(saved?.width ?? DEFAULT_SETTINGS.width),
+		align: isTextAlign(saved?.align) ? saved.align : DEFAULT_SETTINGS.align,
+	};
+}
 
 /** The plugin's tab in the Obsidian settings window. */
 export class WritingToolsSettingTab extends PluginSettingTab {
@@ -61,6 +81,16 @@ export class WritingToolsSettingTab extends PluginSettingTab {
 					displayFormat: (value) => `${value}%`,
 				},
 			},
+			{
+				name: 'Text alignment',
+				desc: 'Horizontal alignment of the text block within the editor pane.',
+				control: {
+					type: 'dropdown',
+					key: 'align',
+					options: { left: 'Left', center: 'Center', right: 'Right' },
+					defaultValue: DEFAULT_SETTINGS.align,
+				},
+			},
 		];
 	}
 
@@ -95,6 +125,18 @@ export class WritingToolsSettingTab extends PluginSettingTab {
 					.setValue(this.plugin.settings.width)
 					.onChange(async (value) => {
 						this.plugin.setWidth(value);
+					}),
+			);
+
+		new Setting(containerEl)
+			.setName('Text alignment')
+			.setDesc('Horizontal alignment of the text block within the editor pane.')
+			.addDropdown((dropdown) =>
+				dropdown
+					.addOptions({ left: 'Left', center: 'Center', right: 'Right' })
+					.setValue(this.plugin.settings.align)
+					.onChange(async (value) => {
+						this.plugin.setAlign(value as TextAlign);
 					}),
 			);
 	}

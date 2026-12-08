@@ -156,6 +156,12 @@ export default class WritingToolsPlugin extends Plugin {
   feature themeable and working in both editor modes without touching the editor.
 - The slider value is persisted in plugin data and restored on load; clicking the
   badge resets it to 0.
+- The status bar shows a single icon (not sliders): clicking it opens a popover
+  menu with the shift/width sliders and the alignment buttons. A custom popover is
+  used because the public `Menu` API has no slider items. Alignment is a body
+  class (`writing-tools-align-left|center|right`, see `src/utils/align.ts`) that
+  overrides the auto margins in `styles.css`; the default `center` matches the
+  previous behavior.
 - Dependabot is configured in `.github/dependabot.yml` (npm, weekly). Its PRs are
   auto-merged by `.github/workflows/automerge.yml`, which waits for the
   `Node.js build` workflow to succeed on the PR head SHA and then squash-merges —
