@@ -1,4 +1,4 @@
-import { Plugin } from 'obsidian';
+import { MarkdownView, Plugin } from 'obsidian';
 import {
 	DEFAULT_SETTINGS,
 	WritingToolsSettings,
@@ -14,7 +14,7 @@ import {
 
 export default class WritingToolsPlugin extends Plugin {
 	settings: WritingToolsSettings = DEFAULT_SETTINGS;
-	private styleEl: HTMLStyleElement | null = null;
+	private styleEls = new Map<Window, HTMLStyleElement>();
 	private statusBarControls: StatusBarControls | null = null;
 
 	async onload() {
@@ -24,8 +24,17 @@ export default class WritingToolsPlugin extends Plugin {
 			(await this.loadData()) as Partial<WritingToolsSettings>,
 		);
 
-		document.body.classList.add(BODY_CLASS);
-		this.injectStyleElement();
+		this.registerEvent(
+			this.app.workspace.on('window-open', (_win, win) =>
+				this.applyToWindow(win),
+			),
+		);
+		this.registerEvent(
+			this.app.workspace.on('window-close', (_win, win) =>
+				this.removeFromWindow(win),
+			),
+		);
+		this.applyToWindow(activeWindow);
 
 		this.statusBarControls = registerStatusBarControls(this);
 		this.addSettingTab(new WritingToolsSettingTab(this.app, this));
@@ -34,9 +43,9 @@ export default class WritingToolsPlugin extends Plugin {
 	}
 
 	onunload() {
-		document.body.classList.remove(BODY_CLASS);
-		this.styleEl?.remove();
-		this.styleEl = null;
+		for (const win of this.styleEls.keys()) {
+			this.removeFromWindow(win);
+		}
 		this.statusBarControls = null;
 	}
 
@@ -47,14 +56,19 @@ export default class WritingToolsPlugin extends Plugin {
 	}
 
 	setWidth(value: number) {
+		const editor = this.app.workspace.getActiveViewOfType(MarkdownView)?.editor;
+		const cursor = editor?.getCursor();
 		this.settings.width = clampShift(value);
 		this.applySettings();
+		if (editor && cursor) {
+			editor.scrollIntoView({ from: cursor, to: cursor }, true);
+		}
 		void this.saveSettings();
 	}
 
 	/** Pushes the current settings to the CSS variables and the status bar. */
 	applySettings() {
-		this.updateStyleElement();
+		this.updateStyleElements();
 		this.statusBarControls?.refresh();
 	}
 
@@ -69,19 +83,28 @@ export default class WritingToolsPlugin extends Plugin {
 		await this.saveData(this.settings);
 	}
 
-	private injectStyleElement() {
-		this.styleEl = document.head.createEl('style', {
+	private applyToWindow(win: Window) {
+		if (this.styleEls.has(win)) {
+			return;
+		}
+		win.document.body.classList.add(BODY_CLASS);
+		const styleEl = win.document.head.createEl('style', {
 			attr: { id: STYLE_ELEMENT_ID },
 		});
-		this.updateStyleElement();
+		this.styleEls.set(win, styleEl);
+		this.updateStyleElements();
 	}
 
-	private updateStyleElement() {
-		if (this.styleEl) {
-			this.styleEl.textContent = buildStyleRule(
-				this.settings.shift,
-				this.settings.width,
-			);
+	private removeFromWindow(win: Window) {
+		win.document.body.classList.remove(BODY_CLASS);
+		this.styleEls.get(win)?.remove();
+		this.styleEls.delete(win);
+	}
+
+	private updateStyleElements() {
+		const rule = buildStyleRule(this.settings.shift, this.settings.width);
+		for (const styleEl of this.styleEls.values()) {
+			styleEl.textContent = rule;
 		}
 	}
 }
