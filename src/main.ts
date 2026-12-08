@@ -1,10 +1,12 @@
 import { MarkdownView, Plugin } from 'obsidian';
 import {
 	DEFAULT_SETTINGS,
+	mergeSettings,
 	WritingToolsSettings,
 	WritingToolsSettingTab,
 } from './settings';
 import { registerStatusBarControls, StatusBarControls } from './statusBar';
+import { ALIGNMENTS, alignmentClass, type TextAlign } from './utils/align';
 import {
 	BODY_CLASS,
 	STYLE_ELEMENT_ID,
@@ -18,10 +20,8 @@ export default class WritingToolsPlugin extends Plugin {
 	private statusBarControls: StatusBarControls | null = null;
 
 	async onload() {
-		this.settings = Object.assign(
-			{},
-			DEFAULT_SETTINGS,
-			(await this.loadData()) as Partial<WritingToolsSettings>,
+		this.settings = mergeSettings(
+			(await this.loadData()) as Partial<WritingToolsSettings> | null,
 		);
 
 		this.registerEvent(
@@ -69,9 +69,28 @@ export default class WritingToolsPlugin extends Plugin {
 		void this.saveSettings();
 	}
 
+	setShiftEnabled(value: boolean) {
+		this.settings.shiftEnabled = value;
+		this.applySettings();
+		void this.saveSettings();
+	}
+
+	setWidthEnabled(value: boolean) {
+		this.settings.widthEnabled = value;
+		this.applySettings();
+		void this.saveSettings();
+	}
+
+	setAlign(value: TextAlign) {
+		this.settings.align = value;
+		this.applySettings();
+		void this.saveSettings();
+	}
+
 	/** Pushes the current settings to the CSS variables and the status bar. */
 	applySettings() {
 		this.updateStyleElements();
+		this.updateAlignClasses();
 		this.statusBarControls?.refresh();
 	}
 
@@ -99,6 +118,7 @@ export default class WritingToolsPlugin extends Plugin {
 			return;
 		}
 		win.document.body.classList.add(BODY_CLASS);
+		this.updateAlignClass(win);
 		const styleEl = win.document.head.createEl('style', {
 			attr: { id: STYLE_ELEMENT_ID },
 		});
@@ -113,9 +133,29 @@ export default class WritingToolsPlugin extends Plugin {
 	}
 
 	private updateStyleElements() {
-		const rule = buildStyleRule(this.settings.shift, this.settings.width);
+		const shift = this.settings.shiftEnabled
+			? this.settings.shift
+			: DEFAULT_SETTINGS.shift;
+		const width = this.settings.widthEnabled
+			? this.settings.width
+			: DEFAULT_SETTINGS.width;
+		const rule = buildStyleRule(shift, width);
 		for (const styleEl of this.styleEls.values()) {
 			styleEl.textContent = rule;
 		}
+	}
+
+	private updateAlignClasses() {
+		for (const win of this.styleEls.keys()) {
+			this.updateAlignClass(win);
+		}
+	}
+
+	private updateAlignClass(win: Window) {
+		const body = win.document.body;
+		for (const align of ALIGNMENTS) {
+			body.classList.remove(alignmentClass(align));
+		}
+		body.classList.add(alignmentClass(this.settings.align));
 	}
 }

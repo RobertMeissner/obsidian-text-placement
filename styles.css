@@ -28,13 +28,77 @@ body.writing-tools .markdown-preview-view .markdown-preview-sizer {
 	margin-right: auto !important;
 }
 
-/* Status bar item: shift slider, separator, width slider, value badges */
+/* Horizontal alignment of the text block within the pane. Center is the
+   default (both auto margins); left/right hug the respective pane edge. */
+
+body.writing-tools.writing-tools-align-left .markdown-source-view.mod-cm6 .cm-content,
+body.writing-tools.writing-tools-align-left .markdown-preview-view .markdown-preview-sizer {
+	margin-left: 0 !important;
+	margin-right: auto !important;
+}
+
+body.writing-tools.writing-tools-align-right .markdown-source-view.mod-cm6 .cm-content,
+body.writing-tools.writing-tools-align-right .markdown-preview-view .markdown-preview-sizer {
+	margin-left: auto !important;
+	margin-right: 0 !important;
+}
+
+/* Status bar item: a single icon that opens the popover menu */
 
 .writing-tools-status-bar {
+	position: relative;
+	display: flex;
+	align-items: center;
+	padding: 0 8px;
+	cursor: pointer;
+}
+
+.writing-tools-popover {
+	position: absolute;
+	bottom: 100%;
+	right: 0;
+	z-index: var(--layer-popover);
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	min-width: 220px;
+	padding: 8px;
+	margin-bottom: 4px;
+	background-color: var(--background-primary);
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 6px;
+	box-shadow: var(--shadow-s);
+}
+
+.writing-tools-popover-row {
 	display: flex;
 	align-items: center;
 	gap: 6px;
-	padding: 0 8px;
+}
+
+.writing-tools-popover-label {
+	min-width: 64px;
+	font-size: var(--font-ui-smaller);
+}
+
+.writing-tools-align-group {
+	display: flex;
+	gap: 4px;
+}
+
+.writing-tools-align-button {
+	padding: 2px 8px;
+	font-size: var(--font-ui-smaller);
+	text-transform: capitalize;
+	background-color: transparent;
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 4px;
+	cursor: pointer;
+}
+
+.writing-tools-align-button.is-active {
+	background-color: var(--interactive-accent);
+	color: var(--text-on-accent);
 }
 
 .writing-tools-slider {
