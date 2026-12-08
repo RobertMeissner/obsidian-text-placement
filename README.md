@@ -55,6 +55,10 @@ template requires: the release artifacts (`main.js`, `manifest.json`,
 `main.js` is gitignored and you copy the root files into
 `.obsidian/plugins/writing-tools/`.
 
+## Contributing
+
+Contributions or tool suggestions are welcome. To propose a change, open an issue or a pull request
+
 ## API Documentation
 
 See https://docs.obsidian.md
