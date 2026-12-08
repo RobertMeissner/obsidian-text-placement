@@ -25,7 +25,7 @@ not aspirational.
   `eslint` + `eslint-plugin-obsidianmd`. Do not add runtime dependencies.
 - CI (`.github/workflows/lint.yml`) runs `npm run build`, `npm test`, and `npm run lint`
   on every push/PR across Node 20, 22, 24. Keep the code compatible with all three.
-- `manifest.json`: id `text-placement`, name "Text Placement", version `1.0.0` (SemVer
+- `manifest.json`: id `text-placement`, name "Text Placement", version `0.1.0` (SemVer
   `x.y.z` only), `minAppVersion` `1.4.0`, `isDesktopOnly: false` — the plugin **must
   stay mobile-safe**.
 - Release artifacts are `main.js`, `manifest.json`, `styles.css` at the repo root.
