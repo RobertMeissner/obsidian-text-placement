@@ -1,4 +1,4 @@
-import { Plugin } from 'obsidian';
+import { MarkdownView, Plugin } from 'obsidian';
 import {
 	DEFAULT_SETTINGS,
 	WritingToolsSettings,
@@ -47,8 +47,13 @@ export default class WritingToolsPlugin extends Plugin {
 	}
 
 	setWidth(value: number) {
+		const editor = this.app.workspace.getActiveViewOfType(MarkdownView)?.editor;
+		const cursor = editor?.getCursor();
 		this.settings.width = clampShift(value);
 		this.applySettings();
+		if (editor && cursor) {
+			editor.scrollIntoView({ from: cursor, to: cursor }, true);
+		}
 		void this.saveSettings();
 	}
 
