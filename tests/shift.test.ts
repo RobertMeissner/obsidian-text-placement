@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import {
-	BODY_CLASS,
 	FILE_LINE_WIDTH_VARIABLE,
 	LINE_WIDTH_VARIABLE,
 	MAX_SHIFT_PERCENT,
@@ -9,9 +8,9 @@ import {
 	SLIDER_MAX,
 	SLIDER_MIN,
 	WIDTH_VARIABLE,
-	buildStyleRule,
 	clampShift,
 	shiftToPercent,
+	styleVariables,
 } from '../src/utils/shift';
 
 describe('shiftToPercent', () => {
@@ -55,27 +54,27 @@ describe('clampShift', () => {
 	});
 });
 
-describe('buildStyleRule', () => {
-	test('targets the plugin body class and sets the shift and width variables', () => {
-		const rule = buildStyleRule(40, 60);
-		assert.ok(rule.includes(`body.${BODY_CLASS}`));
-		assert.ok(rule.includes(`${SHIFT_VARIABLE}: 40%`));
-		assert.ok(rule.includes(`${WIDTH_VARIABLE}: 60%`));
+describe('styleVariables', () => {
+	test('sets the shift and width variables', () => {
+		const vars = styleVariables(40, 60);
+		assert.equal(vars[SHIFT_VARIABLE], '40%');
+		assert.equal(vars[WIDTH_VARIABLE], '60%');
 	});
 
 	test('emits the raw shift and drives native line-width variables with the width', () => {
-		const rule = buildStyleRule(100, 80);
-		assert.ok(rule.includes(`${SHIFT_VARIABLE}: 100%`));
-		assert.ok(rule.includes(`${WIDTH_VARIABLE}: 80%`));
-		assert.ok(rule.includes(`${FILE_LINE_WIDTH_VARIABLE}: 80%`));
-		assert.ok(rule.includes(`${LINE_WIDTH_VARIABLE}: 80%`));
+		const vars = styleVariables(100, 80);
+		assert.equal(vars[SHIFT_VARIABLE], '100%');
+		assert.equal(vars[WIDTH_VARIABLE], '80%');
+		assert.equal(vars[FILE_LINE_WIDTH_VARIABLE], '80%');
+		assert.equal(vars[LINE_WIDTH_VARIABLE], '80%');
 	});
 
-	test('produces a zero-shift, full-width rule for the defaults', () => {
-		assert.equal(
-			buildStyleRule(0, 100),
-			`body.${BODY_CLASS} { ${SHIFT_VARIABLE}: 0%; ${WIDTH_VARIABLE}: 100%; ` +
-				`${FILE_LINE_WIDTH_VARIABLE}: 100%; ${LINE_WIDTH_VARIABLE}: 100%; }`,
-		);
+	test('produces zero shift and full width for the defaults', () => {
+		assert.deepEqual(styleVariables(0, 100), {
+			[SHIFT_VARIABLE]: '0%',
+			[WIDTH_VARIABLE]: '100%',
+			[FILE_LINE_WIDTH_VARIABLE]: '100%',
+			[LINE_WIDTH_VARIABLE]: '100%',
+		});
 	});
 });

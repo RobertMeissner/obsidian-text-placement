@@ -32,14 +32,6 @@ export default defineConfig(
 	},
 	...obsidianmd.configs.recommended,
 	{
-		// The slider shift is a runtime value exposed as a CSS variable,
-		// so main.ts must inject a <style> element into <head>.
-		files: ['src/main.ts'],
-		rules: {
-			'obsidianmd/no-forbidden-elements': 'off',
-		},
-	},
-	{
 		// Tests run in Node.js via `npm test` and are never bundled into the
 		// plugin, so Node built-ins are fine and node:test's promise-returning
 		// test()/describe() calls must not be awaited.
