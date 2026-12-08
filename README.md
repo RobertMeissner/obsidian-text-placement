@@ -1,11 +1,10 @@
 # Writing Tools
 
-A collection of small tools for [Obsidian](https://obsidian.md) that describe
-where your text block sits in the editor viewport. Content analysis
-(readability scores, sentence linting, filler words) deliberately lives in
-dedicated plugins, not here.
+Small tools for [Obsidian](https://obsidian.md) that position your text block
+in the editor viewport. Content analysis (readability scores, sentence
+linting, filler words) deliberately lives in dedicated plugins, not here.
 
-The tools position the note's text block within the viewport:
+The tools:
 
 - **Text shift** — moves the whole text block to the right (0–50% of the
   editor pane) without changing the line width, so you can recenter text
@@ -25,10 +24,10 @@ The tools position the note's text block within the viewport:
   next launch.
 - Clicking a badge resets that slider to its default (shift 0, width 100)
   and saves.
-- The same settings are available in **Settings → Writing Tools**, which
-  also has toggles to enable or disable the text shift and text width
-  individually. A disabled tool resets to its default (shift 0, width
-  100%) and its slider in the status bar menu is greyed out.
+- The same settings are available in **Settings → Writing Tools**, grouped
+  per tool: an enable toggle with its slider below it. A disabled tool
+  resets to its default (shift 0, width 100%), its slider is hidden in the
+  settings tab, and its slider in the status bar menu is greyed out.
 
 ## Install
 

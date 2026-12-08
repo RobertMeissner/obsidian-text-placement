@@ -3,7 +3,7 @@
 	"name": "Writing Tools",
 	"version": "1.0.0",
 	"minAppVersion": "1.4.0",
-	"description": "Small tools that describe where the note's text block sits in the editor viewport, such as horizontal shift and text width.",
+	"description": "Position the note's text block in the editor viewport: horizontal shift, text width, and alignment.",
 	"author": "RobertMeissner",
 	"authorUrl": "https://github.com/RobertMeissner",
 	"isDesktopOnly": false
