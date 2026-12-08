@@ -45,6 +45,8 @@ layout of the note text:
 - `npm run dev` — build `main.js` in watch mode.
 - `npm run build` — typecheck (`tsc --noEmit`) and produce the production
   bundle `main.js`.
+- `npm test` — run the developer tests in `tests/` (`node:test`); CI requires
+  them to pass.
 - `npm run lint` — run ESLint.
 
 The build outputs `main.js` at the repository root, as the sample plugin
@@ -52,6 +54,10 @@ template requires: the release artifacts (`main.js`, `manifest.json`,
 `styles.css`) live at the top level of the plugin folder, which is why
 `main.js` is gitignored and you copy the root files into
 `.obsidian/plugins/writing-tools/`.
+
+## Contributing
+
+Contributions or tool suggestions are welcome. To propose a change, open an issue or a pull request
 
 ## API Documentation
 
