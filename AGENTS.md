@@ -16,8 +16,8 @@ not aspirational.
   single `main.js`. Package manager is **npm only** — do not introduce pnpm/yarn.
 - Runtime deps: none. Dev deps: `obsidian` (types only), `esbuild`, `typescript`,
   `eslint` + `eslint-plugin-obsidianmd`. Do not add runtime dependencies.
-- CI (`.github/workflows/lint.yml`) runs `npm run build` and `npm run lint` on every
-  push/PR across Node 20, 22, 24. Keep the code compatible with all three.
+- CI (`.github/workflows/lint.yml`) runs `npm run build`, `npm test`, and `npm run lint`
+  on every push/PR across Node 20, 22, 24. Keep the code compatible with all three.
 - `manifest.json`: id `writing-tools`, name "Writing Tools", version `1.0.0` (SemVer
   `x.y.z` only), `minAppVersion` `1.4.0`, `isDesktopOnly: false` — the plugin **must
   stay mobile-safe**.
@@ -30,11 +30,18 @@ not aspirational.
 npm ci            # install (npm ci in CI)
 npm run dev       # watch-mode build
 npm run build     # tsc --noEmit + production bundle — must pass before every commit
+npm test          # developer tests (node:test in tests/, bundled by esbuild.test.mjs) — must pass before every commit
 npm run lint      # ESLint with obsidianmd rules — must pass before every commit
 npm run version   # bump manifest.json version + versions.json entry (before tagging)
 ```
 
-There is no automated test suite. Manual smoke test: run `npm run build`, copy
+Developer tests live in `tests/` as small, focused `node:test` cases (no test
+framework dependency). `npm test` bundles them with `esbuild.test.mjs` into
+`.test-dist/` (gitignored) and runs `node --test`, so they also work on Node 20 in CI;
+`tsc --noEmit` typechecks them because `tsconfig.json` includes `tests/**/*.ts`. Keep
+feature logic in pure modules under `src/` (e.g. `src/utils/`, `src/settings.ts`) so
+tests never need the Obsidian runtime. CI runs `npm test`, so tests are required to
+pass. Manual smoke test in Obsidian itself: run `npm run build`, copy
 `main.js`, `manifest.json`, `styles.css` into `<vault>/.obsidian/plugins/writing-tools/`,
 reload Obsidian, enable **Writing Tools** in **Settings → Community plugins**, and
 verify the slider shifts text in both Live Preview/Source and Reading mode and that the
@@ -146,6 +153,11 @@ export default class WritingToolsPlugin extends Plugin {
   feature themeable and working in both editor modes without touching the editor.
 - The slider value is persisted in plugin data and restored on load; clicking the
   badge resets it to 0.
+- Dependabot is configured in `.github/dependabot.yml` (npm, weekly). Its PRs are
+  auto-merged by `.github/workflows/automerge.yml`, which waits for the
+  `Node.js build` workflow to succeed on the PR head SHA and then squash-merges —
+  the repo does not use GitHub's native auto-merge (`allow_auto_merge` is off), so the
+  workflow polls the build and merges explicitly.
 - Releases are automated: pushing a tag triggers `.github/workflows/release.yml`,
   which builds, attests build provenance (`actions/attest`), and creates a **draft**
   GitHub release whose tag is exactly the `manifest.json` version (no `v` prefix),
