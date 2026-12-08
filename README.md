@@ -45,6 +45,8 @@ layout of the note text:
 - `npm run dev` — build `main.js` in watch mode.
 - `npm run build` — typecheck (`tsc --noEmit`) and produce the production
   bundle `main.js`.
+- `npm test` — run the developer tests in `tests/` (`node:test`); CI requires
+  them to pass.
 - `npm run lint` — run ESLint.
 
 The build outputs `main.js` at the repository root, as the sample plugin
