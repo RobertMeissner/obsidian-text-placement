@@ -17,6 +17,6 @@ await esbuild.build({
 	format: 'esm',
 	target: 'es2021',
 	outdir,
-	external: ['obsidian'],
+	alias: { obsidian: './tests/obsidian-stub.ts' },
 	logLevel: 'silent',
 });
