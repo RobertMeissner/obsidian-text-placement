@@ -42,7 +42,17 @@ value survives a reload.
 
 - EditorConfig: tabs (width 4), single quotes, LF, final newline. Source lives in `src/`;
   keep `main.ts` as the plugin lifecycle entry and split feature logic into focused
-  modules (`commands/`, `ui/`, `utils/`, `settings.ts`) once it grows.
+  modules once it grows:
+
+  ```
+  src/
+    main.ts           # plugin entry point, lifecycle only
+    settings.ts       # settings interface and defaults
+    commands/         # command implementations
+    ui/               # UI components, modals, views
+    utils/            # helpers, constants
+    types.ts          # shared interfaces and types
+  ```
 - UI copy: sentence case, short, no jargon; use `setHeading()` instead of `<h1>`/`<h2>`,
   and no "settings" in settings-tab headings.
 - Build DOM with `createEl`/`createDiv`/`createSpan` and friends — never `innerHTML`,
@@ -60,6 +70,69 @@ value survives a reload.
   API; use `getFileByPath()` instead of scanning `getFiles()`, `normalizePath()` for
   user-supplied paths, the Editor API for the active note, `Vault.process` for
   background writes, and `processFrontMatter` for frontmatter.
+- Performance: keep `onload` light, defer heavy work, batch disk access, and
+  debounce/throttle responses to file-system events.
+
+## Common patterns
+
+Add a command (stable ID, never renamed once released):
+
+```ts
+this.addCommand({
+	id: 'your-command-id',
+	name: 'Do the thing',
+	callback: () => this.doTheThing(),
+});
+```
+
+Persist settings with defaults and validation:
+
+```ts
+interface MySettings { enabled: boolean }
+const DEFAULT_SETTINGS: MySettings = { enabled: true };
+
+async onload() {
+	this.settings = Object.assign({}, DEFAULT_SETTINGS, await this.loadData() as Partial<MySettings>);
+	await this.saveData(this.settings);
+}
+```
+
+Register listeners safely so unload/reload leaks nothing:
+
+```ts
+this.registerEvent(this.app.workspace.on('file-open', (f) => { /* ... */ }));
+this.registerDomEvent(activeWindow, 'resize', () => { /* ... */ });
+this.registerInterval(window.setInterval(() => { /* ... */ }, 1000));
+```
+
+Keep `main.ts` minimal — lifecycle only — and delegate feature logic to modules:
+
+```ts
+export default class WritingHelpersPlugin extends Plugin {
+	settings!: WritingHelpersSettings;
+
+	async onload() {
+		this.settings = Object.assign({}, DEFAULT_SETTINGS, (await this.loadData()) as Partial<WritingHelpersSettings>);
+		registerStatusBarSlider(this);
+	}
+}
+```
+
+## Agent do/don't
+
+**Do**
+
+- Add commands with stable IDs (don't rename once released).
+- Provide defaults and validation in settings.
+- Write idempotent code paths so reload/unload doesn't leak listeners or intervals.
+- Use `this.register*` helpers for everything that needs cleanup.
+
+**Don't**
+
+- Introduce network calls without an obvious user-facing reason and documentation.
+- Ship features that require cloud services without clear disclosure and explicit opt-in.
+- Store or transmit vault contents unless essential and consented.
+- Commit `main.js`, `node_modules/`, or other build artifacts.
 
 ## Architectural decisions
 
@@ -76,6 +149,10 @@ value survives a reload.
   attaching `main.js`, `manifest.json`, and `styles.css`. `versions.json` maps each
   plugin version to its minimum app version so older Obsidian installs get a
   compatible release.
+- `manifest.json` must always carry `id`, `name`, `version` (SemVer `x.y.z`),
+  `minAppVersion`, `description`, `isDesktopOnly`, and optionally `author`,
+  `authorUrl`, `fundingUrl`. Canonical entry validation:
+  https://github.com/obsidianmd/obsidian-releases/blob/master/.github/workflows/validate-plugin-entry.yml
 - Community listing: add the plugin once via a PR to `community-plugins.json` in
   [obsidianmd/obsidian-releases](https://github.com/obsidianmd/obsidian-releases)
   (id must be unique and must not contain "obsidian"). After that, Obsidian pulls
@@ -102,6 +179,16 @@ the [sample plugin](https://github.com/obsidianmd/obsidian-sample-plugin):
   `manifest.json` at the repo root; release tag must match `manifest.json` `version`
   exactly; only the initial version is submitted, later updates come from GitHub
   releases.
+
+## Troubleshooting
+
+- Plugin doesn't load after build: ensure `main.js` and `manifest.json` are at the top
+  level of `<Vault>/.obsidian/plugins/writing-helpers/`.
+- Build issues: if `main.js` is missing, run `npm run build` or `npm run dev`.
+- Commands not appearing: verify `addCommand` runs after `onload` and IDs are unique.
+- Settings not persisting: ensure `loadData`/`saveData` are awaited and the UI re-renders
+  after changes.
+- Mobile-only issues: confirm no desktop-only APIs are used; check `isDesktopOnly`.
 
 ## References
 
