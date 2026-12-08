@@ -10,7 +10,10 @@ export const FILE_LINE_WIDTH_VARIABLE = '--file-line-width';
 export const LINE_WIDTH_VARIABLE = '--line-width';
 export const SLIDER_MIN = 0;
 export const SLIDER_MAX = 100;
-export const MAX_SHIFT_PERCENT = 50;
+// The shift slider maps 0-100 to 0-100% of the pane: the block can be placed
+// anywhere horizontally. clampedShift still caps it at 100 - width so the
+// block never overflows the pane.
+export const MAX_SHIFT_PERCENT = 100;
 
 export function clampShift(value: number): number {
 	if (Number.isNaN(value)) {
