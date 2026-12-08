@@ -14,8 +14,11 @@ not aspirational.
 
 - TypeScript (`strict: true`, plus `noUncheckedIndexedAccess`) bundled by esbuild to a
   single `main.js`. Package manager is **npm only** — do not introduce pnpm/yarn.
-- Runtime deps: none. Dev deps: `obsidian` (types only), `esbuild`, `typescript`,
-  `eslint` + `eslint-plugin-obsidianmd`. Do not add runtime dependencies.
+- Runtime deps: none. Dev deps: `obsidian` (types only), `@codemirror/state` +
+  `@codemirror/view` (types only — both are listed as `external` in
+  `esbuild.config.mjs` and provided by the Obsidian app at runtime, so they are
+  never bundled), `esbuild`, `typescript`, `eslint` + `eslint-plugin-obsidianmd`.
+  Do not add runtime dependencies.
 - CI (`.github/workflows/lint.yml`) runs `npm run build`, `npm test`, and `npm run lint`
   on every push/PR across Node 20, 22, 24. Keep the code compatible with all three.
 - `manifest.json`: id `writing-tools`, name "Writing Tools", version `1.0.0` (SemVer
@@ -153,6 +156,14 @@ export default class WritingToolsPlugin extends Plugin {
   feature themeable and working in both editor modes without touching the editor.
 - The slider value is persisted in plugin data and restored on load; clicking the
   badge resets it to 0.
+- Long sentence highlighting is a CodeMirror 6 `StateField` (`src/features/longSentences.ts`)
+  registered via `registerEditorExtension`; the field rebuilds its `DecorationSet`
+  from the document on every doc change (pure logic lives in `src/utils/sentences.ts`),
+  so highlights update live without timers. The highlight color is exposed as the
+  `--writing-tools-long-sentence-color` CSS variable on `body.writing-tools` by the
+  same injected `<style>` element as the shift/width variables, and `styles.css`
+  styles the mark classes with it. `@codemirror/*` imports stay types-only dev deps
+  (external in esbuild) — Obsidian provides them at runtime.
 - Dependabot is configured in `.github/dependabot.yml` (npm, weekly). Its PRs are
   auto-merged by `.github/workflows/automerge.yml`, which waits for the
   `Node.js build` workflow to succeed on the PR head SHA and then squash-merges —

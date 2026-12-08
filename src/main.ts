@@ -1,10 +1,19 @@
 import { MarkdownView, Plugin } from 'obsidian';
 import {
 	DEFAULT_SETTINGS,
+	mergeSettings,
 	WritingToolsSettings,
 	WritingToolsSettingTab,
 } from './settings';
 import { registerStatusBarControls, StatusBarControls } from './statusBar';
+import {
+	createLongSentenceField,
+	refreshAllEditors,
+} from './features/longSentences';
+import { TextStatsModal } from './ui/statsModal';
+import { buildHighlightColorRule, type HighlightStyle } from './utils/highlight';
+import { analyzeText } from './utils/readability';
+import { clampMaxWords } from './utils/sentences';
 import {
 	BODY_CLASS,
 	STYLE_ELEMENT_ID,
@@ -18,11 +27,31 @@ export default class WritingToolsPlugin extends Plugin {
 	private statusBarControls: StatusBarControls | null = null;
 
 	async onload() {
-		this.settings = Object.assign(
-			{},
-			DEFAULT_SETTINGS,
-			(await this.loadData()) as Partial<WritingToolsSettings>,
+		this.settings = mergeSettings(
+			(await this.loadData()) as Partial<WritingToolsSettings> | null,
 		);
+
+		this.registerEditorExtension(
+			createLongSentenceField(() => ({
+				enabled: this.settings.longSentencesEnabled,
+				maxWords: this.settings.longSentenceMaxWords,
+				style: this.settings.longSentenceStyle,
+			})),
+		);
+
+		this.addCommand({
+			id: 'toggle-long-sentence-highlighting',
+			name: 'Toggle long sentence highlighting',
+			callback: () => {
+				this.setLongSentencesEnabled(!this.settings.longSentencesEnabled);
+			},
+		});
+
+		this.addCommand({
+			id: 'show-text-statistics',
+			name: 'Show text statistics for the current note',
+			callback: () => this.showTextStatistics(),
+		});
 
 		this.registerEvent(
 			this.app.workspace.on('window-open', (_win, win) =>
@@ -69,10 +98,48 @@ export default class WritingToolsPlugin extends Plugin {
 		void this.saveSettings();
 	}
 
-	/** Pushes the current settings to the CSS variables and the status bar. */
+	setLongSentencesEnabled(value: boolean) {
+		this.settings.longSentencesEnabled = value;
+		this.applySettings();
+		void this.saveSettings();
+	}
+
+	setLongSentenceMaxWords(value: number) {
+		this.settings.longSentenceMaxWords = clampMaxWords(value);
+		this.applySettings();
+		void this.saveSettings();
+	}
+
+	setLongSentenceStyle(value: HighlightStyle) {
+		this.settings.longSentenceStyle = value;
+		this.applySettings();
+		void this.saveSettings();
+	}
+
+	setLongSentenceColor(value: string) {
+		this.settings.longSentenceColor = value;
+		this.applySettings();
+		void this.saveSettings();
+	}
+
+	/** Opens a modal with readability and style statistics for the selection, or the whole note. */
+	private showTextStatistics() {
+		const view = this.app.workspace.getActiveViewOfType(MarkdownView);
+		if (!view) {
+			return;
+		}
+		const editor = view.editor;
+		const selection = editor.getSelection();
+		const text = selection.length > 0 ? selection : editor.getValue();
+		const scope = selection.length > 0 ? 'selection' : 'note';
+		new TextStatsModal(this.app, analyzeText(text), scope).open();
+	}
+
+	/** Pushes the current settings to the CSS variables, the status bar, and the editors. */
 	applySettings() {
 		this.updateStyleElements();
 		this.statusBarControls?.refresh();
+		refreshAllEditors(this.app);
 	}
 
 	/** Re-applies the settings after every save, including changes made in the settings tab. */
@@ -113,7 +180,9 @@ export default class WritingToolsPlugin extends Plugin {
 	}
 
 	private updateStyleElements() {
-		const rule = buildStyleRule(this.settings.shift, this.settings.width);
+		const rule =
+			buildStyleRule(this.settings.shift, this.settings.width) +
+			buildHighlightColorRule(this.settings.longSentenceColor);
 		for (const styleEl of this.styleEls.values()) {
 			styleEl.textContent = rule;
 		}

@@ -61,3 +61,23 @@ body.writing-tools .markdown-preview-view .markdown-preview-sizer {
 	cursor: pointer;
 	user-select: none;
 }
+
+/* Long sentence highlighting, driven by the --writing-tools-long-sentence-color
+   variable set on body.writing-tools by the injected <style> element. */
+
+.cm-line .writing-tools-long-sentence-background {
+	background-color: var(--writing-tools-long-sentence-color, var(--text-highlight-bg));
+	border-radius: 2px;
+}
+
+.theme-dark .cm-line .writing-tools-long-sentence-background {
+	background-color: color-mix(
+		in srgb,
+		var(--writing-tools-long-sentence-color, var(--text-highlight-bg)) 35%,
+		transparent
+	);
+}
+
+.cm-line .writing-tools-long-sentence-underline {
+	border-bottom: 2px solid var(--writing-tools-long-sentence-color, var(--text-accent));
+}

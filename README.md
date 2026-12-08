@@ -23,6 +23,23 @@ layout of the note text:
 - The same settings are available as sliders in
   **Settings → Writing Tools**.
 
+### Long sentence highlighting
+
+- Highlights sentences with more than a configurable number of words
+  (default 20) directly in the editor via a CodeMirror 6 decoration field,
+  updating live as you type.
+- Two highlight styles (background or underline) with a customizable
+  color, configurable in **Settings → Writing Tools**.
+- Toggle with the **Toggle long sentence highlighting** command.
+
+### Text statistics
+
+- The **Show text statistics for the current note** command opens a modal
+  with word/sentence/character counts, average and longest sentence
+  length, the Flesch Reading Ease score, and the Flesch-Kincaid grade
+  level for the current selection (or the whole note). Computed fully
+  offline.
+
 ## Install
 
 1. Build the plugin (see below) or download `main.js`, `manifest.json`, and
@@ -38,6 +55,9 @@ layout of the note text:
   to the right; drag the **width** slider to narrow or widen the text.
 - The badges show the current values (0–100). Click a badge to reset it.
 - Alternatively, adjust both values in **Settings → Writing Tools**.
+- Use **Toggle long sentence highlighting** to switch sentence
+  highlighting on or off, and **Show text statistics for the current
+  note** to see readability stats.
 
 ## Development
 
