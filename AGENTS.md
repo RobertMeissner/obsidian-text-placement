@@ -1,7 +1,8 @@
-# Writing Helpers — agent context
+# Writing Tools — agent context
 
-Obsidian community plugin `writing-helpers`: a status bar slider (0–100) that shifts
-note text horizontally by 0–50% of the editor pane. This file is the single source of
+Obsidian community plugin `writing-tools`: a collection of small writing tools. The
+first tool is a status bar slider (0–100) that shifts note text horizontally by 0–50%
+of the editor pane without shrinking the line width. This file is the single source of
 truth for how agents work in this repo. Keep it versioned with the code and update it
 whenever a convention below changes. Do not duplicate `README.md` here.
 
@@ -17,8 +18,9 @@ not aspirational.
   `eslint` + `eslint-plugin-obsidianmd`. Do not add runtime dependencies.
 - CI (`.github/workflows/lint.yml`) runs `npm run build` and `npm run lint` on every
   push/PR across Node 20, 22, 24. Keep the code compatible with all three.
-- `manifest.json`: id `writing-helpers`, version `1.0.0` (SemVer `x.y.z` only),
-  `minAppVersion` `1.4.0`, `isDesktopOnly: false` — the plugin **must stay mobile-safe**.
+- `manifest.json`: id `writing-tools`, name "Writing Tools", version `1.0.0` (SemVer
+  `x.y.z` only), `minAppVersion` `1.4.0`, `isDesktopOnly: false` — the plugin **must
+  stay mobile-safe**.
 - Release artifacts are `main.js`, `manifest.json`, `styles.css` at the repo root.
   Never commit `main.js` or `node_modules` (both gitignored).
 
@@ -33,8 +35,8 @@ npm run version   # bump manifest.json version + versions.json entry (before tag
 ```
 
 There is no automated test suite. Manual smoke test: run `npm run build`, copy
-`main.js`, `manifest.json`, `styles.css` into `<vault>/.obsidian/plugins/writing-helpers/`,
-reload Obsidian, enable **Writing Helpers** in **Settings → Community plugins**, and
+`main.js`, `manifest.json`, `styles.css` into `<vault>/.obsidian/plugins/writing-tools/`,
+reload Obsidian, enable **Writing Tools** in **Settings → Community plugins**, and
 verify the slider shifts text in both Live Preview/Source and Reading mode and that the
 value survives a reload.
 
@@ -59,8 +61,8 @@ value survives a reload.
   `outerHTML`, or `insertAdjacentHTML`. Clean up with `el.empty()`.
 - Styling goes in `styles.css` as CSS classes using Obsidian CSS variables
   (`var(--…)`); no hardcoded colors/sizes in TS. Sole exception: the injected
-  `<style>` element that sets the `--writing-helpers-shift` variable on
-  `body.writing-helpers` (eslint rule `obsidianmd/no-forbidden-elements` is disabled for
+  `<style>` element that sets the `--writing-tools-shift` variable on
+  `body.writing-tools` (eslint rule `obsidianmd/no-forbidden-elements` is disabled for
   `src/main.ts` for exactly this reason).
 - Use `this.app`, never the global `app`/`window.app`. Register everything needing
   cleanup with `this.registerEvent`/`registerDomEvent`/`registerInterval`; remove
@@ -108,11 +110,11 @@ this.registerInterval(window.setInterval(() => { /* ... */ }, 1000));
 Keep `main.ts` minimal — lifecycle only — and delegate feature logic to modules:
 
 ```ts
-export default class WritingHelpersPlugin extends Plugin {
-	settings!: WritingHelpersSettings;
+export default class WritingToolsPlugin extends Plugin {
+	settings!: WritingToolsSettings;
 
 	async onload() {
-		this.settings = Object.assign({}, DEFAULT_SETTINGS, (await this.loadData()) as Partial<WritingHelpersSettings>);
+		this.settings = Object.assign({}, DEFAULT_SETTINGS, (await this.loadData()) as Partial<WritingToolsSettings>);
 		registerStatusBarSlider(this);
 	}
 }
@@ -136,11 +138,12 @@ export default class WritingHelpersPlugin extends Plugin {
 
 ## Architectural decisions
 
-- The shift is a CSS variable `--writing-helpers-shift` (0–50%) set on
-  `body.writing-helpers` by an injected `<style>` element; `styles.css` applies it as
-  `padding-left` to `.cm-content` (Live Preview/Source) and `.markdown-preview-sizer`
-  (Reading mode). Slider value 0–100 maps to value/2 percent. This keeps the feature
-  themeable and working in both editor modes without touching the editor.
+- The shift is a CSS variable `--writing-tools-shift` (0–50%) set on
+  `body.writing-tools` by an injected `<style>` element; `styles.css` applies it as a
+  relative `left` offset to `.cm-content` (Live Preview/Source) and
+  `.markdown-preview-sizer` (Reading mode), so the whole text block moves right without
+  shrinking its width. Slider value 0–100 maps to value/2 percent. This keeps the
+  feature themeable and working in both editor modes without touching the editor.
 - The slider value is persisted in plugin data and restored on load; clicking the
   badge resets it to 0.
 - Releases are automated: pushing a tag triggers `.github/workflows/release.yml`,
@@ -183,7 +186,7 @@ the [sample plugin](https://github.com/obsidianmd/obsidian-sample-plugin):
 ## Troubleshooting
 
 - Plugin doesn't load after build: ensure `main.js` and `manifest.json` are at the top
-  level of `<Vault>/.obsidian/plugins/writing-helpers/`.
+  level of `<Vault>/.obsidian/plugins/writing-tools/`.
 - Build issues: if `main.js` is missing, run `npm run build` or `npm run dev`.
 - Commands not appearing: verify `addCommand` runs after `onload` and IDs are unique.
 - Settings not persisting: ensure `loadData`/`saveData` are awaited and the UI re-renders
