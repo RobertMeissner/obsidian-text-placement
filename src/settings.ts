@@ -70,6 +70,15 @@ export class WritingToolsSettingTab extends PluginSettingTab {
 	override getSettingDefinitions(): SettingDefinitionItem[] {
 		return [
 			{
+				name: 'Enable text shift',
+				desc: 'Apply the text shift to the note text. When off, the shift resets to 0.',
+				control: {
+					type: 'toggle',
+					key: 'shiftEnabled',
+					defaultValue: DEFAULT_SETTINGS.shiftEnabled,
+				},
+			},
+			{
 				name: 'Text shift',
 				desc: 'Shift the note text to the right. 0-100 maps to a 0-50% shift of the editor pane.',
 				control: {
@@ -80,6 +89,15 @@ export class WritingToolsSettingTab extends PluginSettingTab {
 					step: 1,
 					defaultValue: DEFAULT_SETTINGS.shift,
 					displayFormat: (value) => String(value),
+				},
+			},
+			{
+				name: 'Enable text width',
+				desc: 'Apply the custom text width. When off, the width resets to 100%.',
+				control: {
+					type: 'toggle',
+					key: 'widthEnabled',
+					defaultValue: DEFAULT_SETTINGS.widthEnabled,
 				},
 			},
 			{
@@ -96,24 +114,6 @@ export class WritingToolsSettingTab extends PluginSettingTab {
 				},
 			},
 			{
-				name: 'Enable text shift',
-				desc: 'Apply the text shift to the note text. When off, the shift resets to 0.',
-				control: {
-					type: 'toggle',
-					key: 'shiftEnabled',
-					defaultValue: DEFAULT_SETTINGS.shiftEnabled,
-				},
-			},
-			{
-				name: 'Enable text width',
-				desc: 'Apply the custom text width. When off, the width resets to 100%.',
-				control: {
-					type: 'toggle',
-					key: 'widthEnabled',
-					defaultValue: DEFAULT_SETTINGS.widthEnabled,
-				},
-			},
-			{
 				name: 'Text alignment',
 				desc: 'Horizontal alignment of the text block within the editor pane.',
 				control: {
@@ -126,13 +126,31 @@ export class WritingToolsSettingTab extends PluginSettingTab {
 		];
 	}
 
-	/** Classic rendering for Obsidian versions below 1.13. */
+	/**
+	 * Classic rendering. Each tool is a group of its enable toggle followed
+	 * by its slider; the slider is hidden while the tool is disabled.
+	 * `getSettingDefinitions()` above still powers settings search on
+	 * Obsidian 1.13+.
+	 */
 	display(): void {
 		const { containerEl } = this;
+		const { settings } = this.plugin;
 
 		containerEl.empty();
 
+		let shiftSlider: Setting;
 		new Setting(containerEl)
+			.setName('Enable text shift')
+			.setDesc('Apply the text shift to the note text. When off, the shift resets to 0.')
+			.addToggle((toggle) =>
+				toggle
+					.setValue(settings.shiftEnabled)
+					.onChange(async (value) => {
+						this.plugin.setShiftEnabled(value);
+						setSettingVisible(shiftSlider, value);
+					}),
+			);
+		shiftSlider = new Setting(containerEl)
 			.setName('Text shift')
 			.setDesc(
 				'Shift the note text to the right. 0-100 maps to a 0-50% shift of the editor pane.',
@@ -140,13 +158,26 @@ export class WritingToolsSettingTab extends PluginSettingTab {
 			.addSlider((slider) =>
 				slider
 					.setLimits(0, 100, 1)
-					.setValue(this.plugin.settings.shift)
+					.setValue(settings.shift)
 					.onChange(async (value) => {
 						this.plugin.setShift(value);
 					}),
 			);
+		setSettingVisible(shiftSlider, settings.shiftEnabled);
 
+		let widthSlider: Setting;
 		new Setting(containerEl)
+			.setName('Enable text width')
+			.setDesc('Apply the custom text width. When off, the width resets to 100%.')
+			.addToggle((toggle) =>
+				toggle
+					.setValue(settings.widthEnabled)
+					.onChange(async (value) => {
+						this.plugin.setWidthEnabled(value);
+						setSettingVisible(widthSlider, value);
+					}),
+			);
+		widthSlider = new Setting(containerEl)
 			.setName('Text width')
 			.setDesc(
 				'Width of the note text as a percentage of the editor pane, where 100 is the full pane width.',
@@ -154,33 +185,12 @@ export class WritingToolsSettingTab extends PluginSettingTab {
 			.addSlider((slider) =>
 				slider
 					.setLimits(0, 100, 1)
-					.setValue(this.plugin.settings.width)
+					.setValue(settings.width)
 					.onChange(async (value) => {
 						this.plugin.setWidth(value);
 					}),
 			);
-
-		new Setting(containerEl)
-			.setName('Enable text shift')
-			.setDesc('Apply the text shift to the note text. When off, the shift resets to 0.')
-			.addToggle((toggle) =>
-				toggle
-					.setValue(this.plugin.settings.shiftEnabled)
-					.onChange(async (value) => {
-						this.plugin.setShiftEnabled(value);
-					}),
-			);
-
-		new Setting(containerEl)
-			.setName('Enable text width')
-			.setDesc('Apply the custom text width. When off, the width resets to 100%.')
-			.addToggle((toggle) =>
-				toggle
-					.setValue(this.plugin.settings.widthEnabled)
-					.onChange(async (value) => {
-						this.plugin.setWidthEnabled(value);
-					}),
-			);
+		setSettingVisible(widthSlider, settings.widthEnabled);
 
 		new Setting(containerEl)
 			.setName('Text alignment')
@@ -188,10 +198,14 @@ export class WritingToolsSettingTab extends PluginSettingTab {
 			.addDropdown((dropdown) =>
 				dropdown
 					.addOptions({ left: 'Left', center: 'Center', right: 'Right' })
-					.setValue(this.plugin.settings.align)
+					.setValue(settings.align)
 					.onChange(async (value) => {
 						this.plugin.setAlign(value as TextAlign);
 					}),
 			);
 	}
+}
+
+function setSettingVisible(setting: Setting, visible: boolean): void {
+	setting.settingEl.style.display = visible ? '' : 'none';
 }
