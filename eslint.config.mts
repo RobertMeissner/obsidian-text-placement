@@ -29,4 +29,12 @@ export default defineConfig(
 		},
 	},
 	...obsidianmd.configs.recommended,
+	{
+		// The slider shift is a runtime value exposed as a CSS variable,
+		// so main.ts must inject a <style> element into <head>.
+		files: ['src/main.ts'],
+		rules: {
+			'obsidianmd/no-forbidden-elements': 'off',
+		},
+	},
 );

@@ -1,134 +1,97 @@
-import {
-	Editor,
-	MarkdownView,
-	MarkdownFileInfo,
-	Modal,
-	Notice,
-	Plugin,
-} from 'obsidian';
-import {
-	DEFAULT_SETTINGS,
-	MyPluginSettings,
-	SampleSettingTab,
-} from './settings';
+import { Plugin } from 'obsidian';
 
-// Remember to rename these classes and interfaces!
+const BODY_CLASS = 'writing-helpers';
+const STYLE_ELEMENT_ID = 'writing-helpers-style';
+const CSS_VARIABLE = '--writing-helpers-shift';
+const MAX_SHIFT_PERCENT = 50;
 
-/**
- * The plugin's entry point. Obsidian creates one instance of this class
- * when the plugin is enabled and calls {@link MyPlugin.onload}.
- */
-export default class MyPlugin extends Plugin {
-	/** The current settings, loaded in {@link MyPlugin.onload}. */
-	settings!: MyPluginSettings;
+interface WritingHelpersSettings {
+	shift: number;
+}
 
-	/**
-	 * Called when the plugin is enabled. Register commands, views and
-	 * event handlers here, so Obsidian can remove them when the plugin
-	 * is disabled.
-	 */
+const DEFAULT_SETTINGS: WritingHelpersSettings = {
+	shift: 0,
+};
+
+export default class WritingHelpersPlugin extends Plugin {
+	settings: WritingHelpersSettings = DEFAULT_SETTINGS;
+	private styleEl: HTMLStyleElement | null = null;
+	private sliderEl: HTMLInputElement | null = null;
+	private badgeEl: HTMLSpanElement | null = null;
+
 	async onload() {
-		await this.loadSettings();
-
-		// This creates an icon in the left ribbon.
-		this.addRibbonIcon('dice', 'Sample', (_evt: MouseEvent) => {
-			// Called when the user clicks the icon.
-			new Notice('This is a notice!');
-		});
-
-		// This adds a status bar item to the bottom of the app. Does not work on mobile apps.
-		const statusBarItemEl = this.addStatusBarItem();
-		statusBarItemEl.setText('Status bar text');
-
-		// This adds a simple command that can be triggered anywhere
-		this.addCommand({
-			id: 'open-modal-simple',
-			name: 'Open modal (simple)',
-			callback: () => {
-				new SampleModal(this.app).open();
-			},
-		});
-		// This adds an editor command that can perform some operation on the current editor instance
-		this.addCommand({
-			id: 'replace-selected',
-			name: 'Replace selected content',
-			editorCallback: (
-				editor: Editor,
-				_ctx: MarkdownView | MarkdownFileInfo,
-			) => {
-				editor.replaceSelection('Sample editor command');
-			},
-		});
-		// This adds a complex command that can check whether the current state of the app allows execution of the command
-		this.addCommand({
-			id: 'open-modal-complex',
-			name: 'Open modal (complex)',
-			checkCallback: (checking: boolean) => {
-				// Conditions to check
-				const markdownView =
-					this.app.workspace.getActiveViewOfType(MarkdownView);
-				if (markdownView) {
-					// If checking is true, we're simply "checking" if the command can be run.
-					// If checking is false, then we want to actually perform the operation.
-					if (!checking) {
-						new SampleModal(this.app).open();
-					}
-
-					// This command will only show up in Command Palette when the check function returns true
-					return true;
-				}
-				return false;
-			},
-		});
-
-		// This adds a settings tab so the user can configure various aspects of the plugin
-		this.addSettingTab(new SampleSettingTab(this.app, this));
-
-		// If the plugin hooks up any global DOM events (on parts of the app that doesn't belong to this plugin)
-		// Using this function will automatically remove the event listener when this plugin is disabled.
-		this.registerDomEvent(activeDocument, 'click', (_evt: MouseEvent) => {
-			new Notice('Click');
-		});
-
-		// When registering intervals, this function will automatically clear the interval when the plugin is disabled.
-		this.registerInterval(
-			window.setInterval(() => console.log('setInterval'), 5 * 60 * 1000),
-		);
-	}
-
-	/**
-	 * Called when the plugin is disabled. Anything registered with the
-	 * `register*` helpers is cleaned up automatically.
-	 */
-	onunload() {}
-
-	/**
-	 * Loads the saved settings, filling in a default for every value that
-	 * has not been saved yet.
-	 */
-	async loadSettings() {
 		this.settings = Object.assign(
 			{},
 			DEFAULT_SETTINGS,
-			(await this.loadData()) as Partial<MyPluginSettings>,
+			(await this.loadData()) as Partial<WritingHelpersSettings>,
 		);
+
+		document.body.classList.add(BODY_CLASS);
+		this.injectStyleElement();
+
+		const statusBarItemEl = this.addStatusBarItem();
+		statusBarItemEl.addClass('writing-helpers-status-bar');
+
+		this.sliderEl = statusBarItemEl.createEl('input', {
+			type: 'range',
+			cls: 'writing-helpers-slider',
+		});
+		this.sliderEl.min = '0';
+		this.sliderEl.max = '100';
+		this.sliderEl.setAttr('aria-label', 'Text shift');
+
+		this.badgeEl = statusBarItemEl.createSpan({
+			cls: 'writing-helpers-badge',
+		});
+		this.badgeEl.setAttr('title', 'Click to reset the shift to 0');
+
+		this.sliderEl.addEventListener('input', () => {
+			this.applyShift(Number.parseInt(this.sliderEl?.value ?? '0', 10));
+			void this.saveData(this.settings);
+		});
+
+		this.badgeEl.addEventListener('click', () => {
+			this.applyShift(0);
+			void this.saveData(this.settings);
+		});
+
+		this.applyShift(this.settings.shift);
 	}
 
-	/** Saves the current settings to the plugin's `data.json`. */
-	async saveSettings() {
-		await this.saveData(this.settings);
-	}
-}
-
-/** A modal that shows a short message, opened by the sample commands. */
-class SampleModal extends Modal {
-	onOpen() {
-		const { contentEl } = this;
-		contentEl.setText('Woah!');
+	onunload() {
+		document.body.classList.remove(BODY_CLASS);
+		this.styleEl?.remove();
+		this.styleEl = null;
+		this.sliderEl = null;
+		this.badgeEl = null;
 	}
 
-	onClose() {
-		const { contentEl } = this;
-		contentEl.empty();
+	private injectStyleElement() {
+		this.styleEl = document.head.createEl('style', {
+			attr: { id: STYLE_ELEMENT_ID },
+		});
+		this.updateStyleElement(this.settings.shift);
+	}
+
+	private updateStyleElement(shift: number) {
+		if (this.styleEl) {
+			this.styleEl.textContent = `body.${BODY_CLASS} { ${CSS_VARIABLE}: ${this.shiftToPercent(shift)}%; }`;
+		}
+	}
+
+	private shiftToPercent(shift: number): number {
+		return (shift / 100) * MAX_SHIFT_PERCENT;
+	}
+
+	private applyShift(shift: number) {
+		const clamped = Math.min(100, Math.max(0, shift));
+		this.settings.shift = clamped;
+		if (this.sliderEl) {
+			this.sliderEl.value = String(clamped);
+		}
+		if (this.badgeEl) {
+			this.badgeEl.setText(String(clamped));
+		}
+		this.updateStyleElement(clamped);
 	}
 }
