@@ -7,6 +7,8 @@ export default defineConfig(
 		'node_modules',
 		'dist',
 		'esbuild.config.mjs',
+		'esbuild.test.mjs',
+		'.test-dist',
 		'version-bump.mjs',
 		'versions.json',
 		'main.js',
@@ -35,6 +37,16 @@ export default defineConfig(
 		files: ['src/main.ts'],
 		rules: {
 			'obsidianmd/no-forbidden-elements': 'off',
+		},
+	},
+	{
+		// Tests run in Node.js via `npm test` and are never bundled into the
+		// plugin, so Node built-ins are fine and node:test's promise-returning
+		// test()/describe() calls must not be awaited.
+		files: ['tests/**/*.ts'],
+		rules: {
+			'obsidianmd/no-nodejs-modules': 'off',
+			'@typescript-eslint/no-floating-promises': 'off',
 		},
 	},
 );
