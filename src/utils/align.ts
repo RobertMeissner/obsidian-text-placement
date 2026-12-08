@@ -10,5 +10,5 @@ export function isTextAlign(value: unknown): value is TextAlign {
 
 /** Body class that applies the given horizontal alignment to the text block. */
 export function alignmentClass(align: TextAlign): string {
-	return `writing-tools-align-${align}`;
+	return `text-placement-align-${align}`;
 }

@@ -24,9 +24,9 @@ describe('isTextAlign', () => {
 
 describe('alignmentClass', () => {
 	test('maps each alignment to a distinct body class', () => {
-		assert.equal(alignmentClass('left'), 'writing-tools-align-left');
-		assert.equal(alignmentClass('center'), 'writing-tools-align-center');
-		assert.equal(alignmentClass('right'), 'writing-tools-align-right');
+		assert.equal(alignmentClass('left'), 'text-placement-align-left');
+		assert.equal(alignmentClass('center'), 'text-placement-align-center');
+		assert.equal(alignmentClass('right'), 'text-placement-align-right');
 	});
 });
 

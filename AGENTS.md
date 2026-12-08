@@ -1,9 +1,12 @@
-# Writing Tools — agent context
+# Text Placement — agent context
 
-Obsidian community plugin `writing-tools`: a collection of small writing tools whose
-domain is positioning the text block relative to the viewport (horizontal shift, text
-width, and future placement tools). Content analysis — readability scores, sentence
-linting, filler-word highlighting — is out of scope and belongs to dedicated plugins.
+Obsidian community plugin `writing-tools` (repo `obsidian-text-placement`, in-app name
+"Text Placement"): small tools whose domain is positioning the text block relative to
+the viewport (horizontal shift, text width, and future placement tools). The plugin
+`id` stays `writing-tools` — it must never change after release — while the repo and
+display name use the text-placement branding. Content analysis — readability scores,
+sentence linting, filler-word highlighting — is out of scope and belongs to dedicated
+plugins.
 The first tool is a status bar slider (0–100) that shifts note text horizontally by
 0–50% of the editor pane without shrinking the line width. This file is the single
 source of truth for how agents work in this repo. Keep it versioned with the code and update it
@@ -21,7 +24,7 @@ not aspirational.
   `eslint` + `eslint-plugin-obsidianmd`. Do not add runtime dependencies.
 - CI (`.github/workflows/lint.yml`) runs `npm run build`, `npm test`, and `npm run lint`
   on every push/PR across Node 20, 22, 24. Keep the code compatible with all three.
-- `manifest.json`: id `writing-tools`, name "Writing Tools", version `1.0.0` (SemVer
+- `manifest.json`: id `writing-tools`, name "Text Placement", version `1.0.0` (SemVer
   `x.y.z` only), `minAppVersion` `1.4.0`, `isDesktopOnly: false` — the plugin **must
   stay mobile-safe**.
 - Release artifacts are `main.js`, `manifest.json`, `styles.css` at the repo root.
@@ -46,7 +49,7 @@ feature logic in pure modules under `src/` (e.g. `src/utils/`, `src/settings.ts`
 tests never need the Obsidian runtime. CI runs `npm test`, so tests are required to
 pass. Manual smoke test in Obsidian itself: run `npm run build`, copy
 `main.js`, `manifest.json`, `styles.css` into `<vault>/.obsidian/plugins/writing-tools/`,
-reload Obsidian, enable **Writing Tools** in **Settings → Community plugins**, and
+reload Obsidian, enable **Text Placement** in **Settings → Community plugins**, and
 verify the slider shifts text in both Live Preview/Source and Reading mode and that the
 value survives a reload.
 
@@ -71,8 +74,8 @@ value survives a reload.
   `outerHTML`, or `insertAdjacentHTML`. Clean up with `el.empty()`.
 - Styling goes in `styles.css` as CSS classes using Obsidian CSS variables
   (`var(--…)`); no hardcoded colors/sizes in TS. Sole exception: the injected
-  `<style>` element that sets the `--writing-tools-shift` variable on
-  `body.writing-tools` (eslint rule `obsidianmd/no-forbidden-elements` is disabled for
+  `<style>` element that sets the `--text-placement-shift` variable on
+  `body.text-placement` (eslint rule `obsidianmd/no-forbidden-elements` is disabled for
   `src/main.ts` for exactly this reason).
 - Use `this.app`, never the global `app`/`window.app`. Register everything needing
   cleanup with `this.registerEvent`/`registerDomEvent`/`registerInterval`; remove
@@ -148,8 +151,8 @@ export default class WritingToolsPlugin extends Plugin {
 
 ## Architectural decisions
 
-- The shift is a CSS variable `--writing-tools-shift` (0–50%) set on
-  `body.writing-tools` by an injected `<style>` element; `styles.css` applies it as a
+- The shift is a CSS variable `--text-placement-shift` (0–50%) set on
+  `body.text-placement` by an injected `<style>` element; `styles.css` applies it as a
   relative `left` offset to `.cm-content` (Live Preview/Source) and
   `.markdown-preview-sizer` (Reading mode), so the whole text block moves right without
   shrinking its width. Slider value 0–100 maps to value/2 percent. This keeps the
@@ -159,7 +162,7 @@ export default class WritingToolsPlugin extends Plugin {
 - The status bar shows a single icon (not sliders): clicking it opens a popover
   menu with the shift/width sliders and the alignment buttons. A custom popover is
   used because the public `Menu` API has no slider items. Alignment is a body
-  class (`writing-tools-align-left|center|right`, see `src/utils/align.ts`) that
+  class (`text-placement-align-left|center|right`, see `src/utils/align.ts`) that
   overrides the auto margins in `styles.css`; the default `center` matches the
   previous behavior.
 - Dependabot is configured in `.github/dependabot.yml` (npm, weekly). Its PRs are

@@ -6,24 +6,24 @@ available in the app when your plugin is enabled.
 */
 
 /* Text layout controls, driven by the status bar sliders.
-   The --writing-tools-shift and --writing-tools-width variables are set on
-   body.writing-tools by an injected <style> element.
+   The --text-placement-shift and --text-placement-width variables are set on
+   body.text-placement by an injected <style> element.
    The shift is a relative offset, so the whole text block moves right
    without shrinking its width; the width caps the block at a percentage
    of the editor pane and keeps it centered. */
 
-body.writing-tools .markdown-source-view.mod-cm6 .cm-content {
+body.text-placement .markdown-source-view.mod-cm6 .cm-content {
 	position: relative !important;
-	left: var(--writing-tools-shift, 0%) !important;
-	max-width: var(--writing-tools-width, 100%) !important;
+	left: var(--text-placement-shift, 0%) !important;
+	max-width: var(--text-placement-width, 100%) !important;
 	margin-left: auto !important;
 	margin-right: auto !important;
 }
 
-body.writing-tools .markdown-preview-view .markdown-preview-sizer {
+body.text-placement .markdown-preview-view .markdown-preview-sizer {
 	position: relative !important;
-	left: var(--writing-tools-shift, 0%) !important;
-	max-width: var(--writing-tools-width, 100%) !important;
+	left: var(--text-placement-shift, 0%) !important;
+	max-width: var(--text-placement-width, 100%) !important;
 	margin-left: auto !important;
 	margin-right: auto !important;
 }
@@ -31,21 +31,21 @@ body.writing-tools .markdown-preview-view .markdown-preview-sizer {
 /* Horizontal alignment of the text block within the pane. Center is the
    default (both auto margins); left/right hug the respective pane edge. */
 
-body.writing-tools.writing-tools-align-left .markdown-source-view.mod-cm6 .cm-content,
-body.writing-tools.writing-tools-align-left .markdown-preview-view .markdown-preview-sizer {
+body.text-placement.text-placement-align-left .markdown-source-view.mod-cm6 .cm-content,
+body.text-placement.text-placement-align-left .markdown-preview-view .markdown-preview-sizer {
 	margin-left: 0 !important;
 	margin-right: auto !important;
 }
 
-body.writing-tools.writing-tools-align-right .markdown-source-view.mod-cm6 .cm-content,
-body.writing-tools.writing-tools-align-right .markdown-preview-view .markdown-preview-sizer {
+body.text-placement.text-placement-align-right .markdown-source-view.mod-cm6 .cm-content,
+body.text-placement.text-placement-align-right .markdown-preview-view .markdown-preview-sizer {
 	margin-left: auto !important;
 	margin-right: 0 !important;
 }
 
 /* Status bar item: a single icon that opens the popover menu */
 
-.writing-tools-status-bar {
+.text-placement-status-bar {
 	position: relative;
 	display: flex;
 	align-items: center;
@@ -53,7 +53,7 @@ body.writing-tools.writing-tools-align-right .markdown-preview-view .markdown-pr
 	cursor: pointer;
 }
 
-.writing-tools-popover {
+.text-placement-popover {
 	position: absolute;
 	bottom: 100%;
 	right: 0;
@@ -70,23 +70,23 @@ body.writing-tools.writing-tools-align-right .markdown-preview-view .markdown-pr
 	box-shadow: var(--shadow-s);
 }
 
-.writing-tools-popover-row {
+.text-placement-popover-row {
 	display: flex;
 	align-items: center;
 	gap: 6px;
 }
 
-.writing-tools-popover-label {
+.text-placement-popover-label {
 	min-width: 64px;
 	font-size: var(--font-ui-smaller);
 }
 
-.writing-tools-align-group {
+.text-placement-align-group {
 	display: flex;
 	gap: 4px;
 }
 
-.writing-tools-align-button {
+.text-placement-align-button {
 	padding: 2px 8px;
 	font-size: var(--font-ui-smaller);
 	text-transform: capitalize;
@@ -96,24 +96,24 @@ body.writing-tools.writing-tools-align-right .markdown-preview-view .markdown-pr
 	cursor: pointer;
 }
 
-.writing-tools-align-button.is-active {
+.text-placement-align-button.is-active {
 	background-color: var(--interactive-accent);
 	color: var(--text-on-accent);
 }
 
-.writing-tools-slider {
+.text-placement-slider {
 	width: 100px;
 	margin: 0;
 	cursor: pointer;
 }
 
-.writing-tools-separator {
+.text-placement-separator {
 	width: 1px;
 	height: 14px;
 	background-color: var(--background-modifier-border);
 }
 
-.writing-tools-badge {
+.text-placement-badge {
 	min-width: 2ch;
 	padding: 0 4px;
 	border-radius: 4px;
