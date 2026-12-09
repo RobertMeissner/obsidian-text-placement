@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { describe, test } from 'node:test';
+import {describe, test} from 'node:test';
 import {
 	FILE_LINE_WIDTH_VARIABLE,
 	LINE_WIDTH_VARIABLE,

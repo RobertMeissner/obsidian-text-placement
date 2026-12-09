@@ -1,14 +1,14 @@
 import esbuild from 'esbuild';
-import { readdirSync, rmSync } from 'node:fs';
-import { join } from 'node:path';
+import {readdirSync, rmSync} from 'node:fs';
+import {join} from 'node:path';
 
 const outdir = '.test-dist';
 
-rmSync(outdir, { recursive: true, force: true });
+rmSync(outdir, {recursive: true, force: true});
 
 const entryPoints = readdirSync('tests')
-	.filter((file) => file.endsWith('.test.ts'))
-	.map((file) => join('tests', file));
+	.filter(file => file.endsWith('.test.ts'))
+	.map(file => join('tests', file));
 
 await esbuild.build({
 	entryPoints,
@@ -17,6 +17,6 @@ await esbuild.build({
 	format: 'esm',
 	target: 'es2021',
 	outdir,
-	alias: { obsidian: './tests/obsidian-stub.ts' },
+	alias: {obsidian: './tests/obsidian-stub.ts'},
 	logLevel: 'silent',
 });

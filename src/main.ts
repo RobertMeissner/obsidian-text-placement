@@ -1,12 +1,7 @@
-import { MarkdownView, Plugin } from 'obsidian';
-import {
-	DEFAULT_SETTINGS,
-	mergeSettings,
-	TextPlacementSettings,
-	TextPlacementSettingTab,
-} from './settings';
-import { registerStatusBarControls, StatusBarControls } from './statusBar';
-import { ALIGNMENTS, alignmentClass, type TextAlign } from './utils/align';
+import {MarkdownView, Plugin} from 'obsidian';
+import {DEFAULT_SETTINGS, mergeSettings, TextPlacementSettings, TextPlacementSettingTab} from './settings';
+import {registerStatusBarControls, StatusBarControls} from './statusBar';
+import {ALIGNMENTS, alignmentClass, type TextAlign} from './utils/align';
 import {
 	BODY_CLASS,
 	FILE_LINE_WIDTH_VARIABLE,
@@ -23,23 +18,11 @@ export default class TextPlacementPlugin extends Plugin {
 	private statusBarControls: StatusBarControls | null = null;
 
 	async onload() {
-		this.settings = mergeSettings(
-			(await this.loadData()) as Partial<TextPlacementSettings> | null,
-		);
+		this.settings = mergeSettings((await this.loadData()) as Partial<TextPlacementSettings> | null);
 
-		this.registerEvent(
-			this.app.workspace.on('window-open', (_win, win) =>
-				this.applyToWindow(win),
-			),
-		);
-		this.registerEvent(
-			this.app.workspace.on('window-close', (_win, win) =>
-				this.removeFromWindow(win),
-			),
-		);
-		this.registerEvent(
-			this.app.workspace.on('layout-change', () => this.applyToAllWindows()),
-		);
+		this.registerEvent(this.app.workspace.on('window-open', (_win, win) => this.applyToWindow(win)));
+		this.registerEvent(this.app.workspace.on('window-close', (_win, win) => this.removeFromWindow(win)));
+		this.registerEvent(this.app.workspace.on('layout-change', () => this.applyToAllWindows()));
 		this.applyToAllWindows();
 
 		this.statusBarControls = registerStatusBarControls(this);
@@ -67,7 +50,7 @@ export default class TextPlacementPlugin extends Plugin {
 		this.settings.width = clampShift(value);
 		this.applySettings();
 		if (editor && cursor) {
-			editor.scrollIntoView({ from: cursor, to: cursor }, true);
+			editor.scrollIntoView({from: cursor, to: cursor}, true);
 		}
 		void this.saveSettings();
 	}
@@ -111,9 +94,7 @@ export default class TextPlacementPlugin extends Plugin {
 	/** Applies the style to the main window and every already-open popout. */
 	private applyToAllWindows() {
 		this.applyToWindow(this.app.workspace.rootSplit.win);
-		this.app.workspace.iterateAllLeaves((leaf) =>
-			this.applyToWindow(leaf.view.containerEl.win),
-		);
+		this.app.workspace.iterateAllLeaves(leaf => this.applyToWindow(leaf.view.containerEl.win));
 	}
 
 	private applyToWindow(win: Window) {
@@ -129,24 +110,15 @@ export default class TextPlacementPlugin extends Plugin {
 	private removeFromWindow(win: Window) {
 		const body = win.document.body;
 		body.classList.remove(BODY_CLASS);
-		for (const name of [
-			SHIFT_VARIABLE,
-			WIDTH_VARIABLE,
-			FILE_LINE_WIDTH_VARIABLE,
-			LINE_WIDTH_VARIABLE,
-		]) {
+		for (const name of [SHIFT_VARIABLE, WIDTH_VARIABLE, FILE_LINE_WIDTH_VARIABLE, LINE_WIDTH_VARIABLE]) {
 			body.style.removeProperty(name);
 		}
 		this.windows.delete(win);
 	}
 
 	private updateStyleVariables() {
-		const shift = this.settings.shiftEnabled
-			? this.settings.shift
-			: DEFAULT_SETTINGS.shift;
-		const width = this.settings.widthEnabled
-			? this.settings.width
-			: DEFAULT_SETTINGS.width;
+		const shift = this.settings.shiftEnabled ? this.settings.shift : DEFAULT_SETTINGS.shift;
+		const width = this.settings.widthEnabled ? this.settings.width : DEFAULT_SETTINGS.width;
 		const variables = styleVariables(shift, width);
 		for (const win of this.windows) {
 			const style = win.document.body.style;

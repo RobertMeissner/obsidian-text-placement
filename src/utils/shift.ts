@@ -31,10 +31,7 @@ export function shiftToPercent(shift: number): number {
 // width are emitted in vw (viewport units, like obsidian-editor-width-slider)
 // instead of %, so slider value 100 spans the entire viewpane rather than
 // only the padded text container.
-export function styleVariables(
-	shift: number,
-	width: number,
-): Record<string, string> {
+export function styleVariables(shift: number, width: number): Record<string, string> {
 	return {
 		[SHIFT_VARIABLE]: `${shiftToPercent(shift)}vw`,
 		[WIDTH_VARIABLE]: `${width}vw`,
