@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
-import { describe, test } from 'node:test';
-import { DEFAULT_SETTINGS, mergeSettings } from '../src/settings';
-import { DEFAULT_ALIGN } from '../src/utils/align';
-import { SLIDER_MAX, SLIDER_MIN, clampShift } from '../src/utils/shift';
+import {describe, test} from 'node:test';
+import {DEFAULT_SETTINGS, mergeSettings} from '../src/settings';
+import {DEFAULT_ALIGN} from '../src/utils/align';
+import {SLIDER_MAX, SLIDER_MIN, clampShift} from '../src/utils/shift';
 
 describe('DEFAULT_SETTINGS', () => {
 	test('starts with no shift so text is not moved on first launch', () => {
@@ -44,7 +44,7 @@ describe('mergeSettings', () => {
 		assert.equal(merged.align, DEFAULT_ALIGN);
 		assert.equal(merged.shiftEnabled, true);
 
-		const kept = mergeSettings({ align: 'right', widthEnabled: false });
+		const kept = mergeSettings({align: 'right', widthEnabled: false});
 		assert.equal(kept.align, 'right');
 		assert.equal(kept.widthEnabled, false);
 	});

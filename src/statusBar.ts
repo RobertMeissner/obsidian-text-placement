@@ -1,6 +1,6 @@
-import { setIcon } from 'obsidian';
+import {setIcon} from 'obsidian';
 import type TextPlacementPlugin from './main';
-import { ALIGNMENTS, type TextAlign } from './utils/align';
+import {ALIGNMENTS, type TextAlign} from './utils/align';
 
 /** Handle to re-sync the status bar popover with the saved settings. */
 export interface StatusBarControls {
@@ -16,9 +16,7 @@ interface SliderRow {
  * Adds a single clickable status bar icon that opens a popover menu with
  * the text shift and text width sliders plus the alignment choices.
  */
-export function registerStatusBarControls(
-	plugin: TextPlacementPlugin,
-): StatusBarControls {
+export function registerStatusBarControls(plugin: TextPlacementPlugin): StatusBarControls {
 	const item = plugin.addStatusBarItem();
 	item.addClass('text-placement-status-bar');
 	setIcon(item, 'sliders-horizontal');
@@ -36,7 +34,7 @@ export function registerStatusBarControls(
 	};
 
 	const buildPopover = (): HTMLElement => {
-		const el = item.createDiv({ cls: 'text-placement-popover' });
+		const el = item.createDiv({cls: 'text-placement-popover'});
 
 		shiftRow = createSliderRow(el, 'Text shift');
 		widthRow = createSliderRow(el, 'Text width');
@@ -49,9 +47,9 @@ export function registerStatusBarControls(
 		});
 		widthRow.badge.addEventListener('click', () => plugin.setWidth(100));
 
-		const alignRow = el.createDiv({ cls: 'text-placement-popover-row' });
-		alignRow.createSpan({ cls: 'text-placement-popover-label', text: 'Align' });
-		const group = alignRow.createDiv({ cls: 'text-placement-align-group' });
+		const alignRow = el.createDiv({cls: 'text-placement-popover-row'});
+		alignRow.createSpan({cls: 'text-placement-popover-label', text: 'Align'});
+		const group = alignRow.createDiv({cls: 'text-placement-align-group'});
 		for (const align of ALIGNMENTS) {
 			const button = group.createEl('button', {
 				cls: 'text-placement-align-button',
@@ -63,7 +61,7 @@ export function registerStatusBarControls(
 		return el;
 	};
 
-	item.addEventListener('click', (event) => {
+	item.addEventListener('click', event => {
 		event.stopPropagation();
 		if (popover) {
 			closePopover();
@@ -73,12 +71,12 @@ export function registerStatusBarControls(
 		refresh();
 	});
 
-	plugin.registerDomEvent(activeWindow.document, 'click', (event) => {
+	plugin.registerDomEvent(activeWindow.document, 'click', event => {
 		if (popover && !popover.contains(event.target as Node) && event.target !== item) {
 			closePopover();
 		}
 	});
-	plugin.registerDomEvent(activeWindow.document, 'keydown', (event) => {
+	plugin.registerDomEvent(activeWindow.document, 'keydown', event => {
 		if (event.key === 'Escape') {
 			closePopover();
 		}
@@ -97,12 +95,12 @@ export function registerStatusBarControls(
 		}
 	}
 
-	return { refresh };
+	return {refresh};
 }
 
 function createSliderRow(container: HTMLElement, label: string): SliderRow {
-	const row = container.createDiv({ cls: 'text-placement-popover-row' });
-	row.createSpan({ cls: 'text-placement-popover-label', text: label });
+	const row = container.createDiv({cls: 'text-placement-popover-row'});
+	row.createSpan({cls: 'text-placement-popover-label', text: label});
 	const slider = row.createEl('input', {
 		type: 'range',
 		cls: 'text-placement-slider',
@@ -110,8 +108,8 @@ function createSliderRow(container: HTMLElement, label: string): SliderRow {
 	slider.min = '0';
 	slider.max = '100';
 	slider.setAttr('aria-label', label);
-	const badge = row.createSpan({ cls: 'text-placement-badge' });
-	return { slider, badge };
+	const badge = row.createSpan({cls: 'text-placement-badge'});
+	return {slider, badge};
 }
 
 function syncRow(row: SliderRow, value: number, title: string): void {

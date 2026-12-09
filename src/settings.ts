@@ -1,16 +1,7 @@
-import {
-	App,
-	PluginSettingTab,
-	Setting,
-	type SettingDefinitionItem,
-} from 'obsidian';
+import {App, PluginSettingTab, Setting, type SettingDefinitionItem} from 'obsidian';
 import type TextPlacementPlugin from './main';
-import {
-	DEFAULT_ALIGN,
-	isTextAlign,
-	type TextAlign,
-} from './utils/align';
-import { clampShift } from './utils/shift';
+import {DEFAULT_ALIGN, isTextAlign, type TextAlign} from './utils/align';
+import {clampShift} from './utils/shift';
 
 /** The settings this plugin saves. */
 export interface TextPlacementSettings {
@@ -36,21 +27,13 @@ export const DEFAULT_SETTINGS: TextPlacementSettings = {
 };
 
 /** Merges saved data over the defaults, validating every value. */
-export function mergeSettings(
-	saved: Partial<TextPlacementSettings> | null,
-): TextPlacementSettings {
+export function mergeSettings(saved: Partial<TextPlacementSettings> | null): TextPlacementSettings {
 	return {
 		shift: clampShift(saved?.shift ?? DEFAULT_SETTINGS.shift),
 		width: clampShift(saved?.width ?? DEFAULT_SETTINGS.width),
 		align: isTextAlign(saved?.align) ? saved.align : DEFAULT_SETTINGS.align,
-		shiftEnabled:
-			typeof saved?.shiftEnabled === 'boolean'
-				? saved.shiftEnabled
-				: DEFAULT_SETTINGS.shiftEnabled,
-		widthEnabled:
-			typeof saved?.widthEnabled === 'boolean'
-				? saved.widthEnabled
-				: DEFAULT_SETTINGS.widthEnabled,
+		shiftEnabled: typeof saved?.shiftEnabled === 'boolean' ? saved.shiftEnabled : DEFAULT_SETTINGS.shiftEnabled,
+		widthEnabled: typeof saved?.widthEnabled === 'boolean' ? saved.widthEnabled : DEFAULT_SETTINGS.widthEnabled,
 	};
 }
 
@@ -88,7 +71,7 @@ export class TextPlacementSettingTab extends PluginSettingTab {
 					max: 100,
 					step: 1,
 					defaultValue: DEFAULT_SETTINGS.shift,
-					displayFormat: (value) => String(value),
+					displayFormat: value => String(value),
 				},
 			},
 			{
@@ -110,7 +93,7 @@ export class TextPlacementSettingTab extends PluginSettingTab {
 					max: 100,
 					step: 1,
 					defaultValue: DEFAULT_SETTINGS.width,
-					displayFormat: (value) => `${value}%`,
+					displayFormat: value => `${value}%`,
 				},
 			},
 			{
@@ -119,7 +102,7 @@ export class TextPlacementSettingTab extends PluginSettingTab {
 				control: {
 					type: 'dropdown',
 					key: 'align',
-					options: { left: 'Left', center: 'Center', right: 'Right' },
+					options: {left: 'Left', center: 'Center', right: 'Right'},
 					defaultValue: DEFAULT_SETTINGS.align,
 				},
 			},
@@ -133,8 +116,8 @@ export class TextPlacementSettingTab extends PluginSettingTab {
 	 * Obsidian 1.13+.
 	 */
 	display(): void {
-		const { containerEl } = this;
-		const { settings } = this.plugin;
+		const {containerEl} = this;
+		const {settings} = this.plugin;
 
 		containerEl.empty();
 
@@ -142,26 +125,22 @@ export class TextPlacementSettingTab extends PluginSettingTab {
 		new Setting(containerEl)
 			.setName('Enable text shift')
 			.setDesc('Apply a horizontal shift to the note text.')
-			.addToggle((toggle) =>
-				toggle
-					.setValue(settings.shiftEnabled)
-					.onChange(async (value) => {
-						this.plugin.setShiftEnabled(value);
-						setSettingVisible(shiftSlider, value);
-					}),
+			.addToggle(toggle =>
+				toggle.setValue(settings.shiftEnabled).onChange(async value => {
+					this.plugin.setShiftEnabled(value);
+					setSettingVisible(shiftSlider, value);
+				})
 			);
 		shiftSlider = new Setting(containerEl)
 			.setName('Text shift')
-			.setDesc(
-				'Shift the note text from left to right. 0-100 maps to the same percentage of the editor pane.',
-			)
-			.addSlider((slider) =>
+			.setDesc('Shift the note text from left to right. 0-100 maps to the same percentage of the editor pane.')
+			.addSlider(slider =>
 				slider
 					.setLimits(0, 100, 1)
 					.setValue(settings.shift)
-					.onChange(async (value) => {
+					.onChange(async value => {
 						this.plugin.setShift(value);
-					}),
+					})
 			);
 		setSettingVisible(shiftSlider, settings.shiftEnabled);
 
@@ -169,39 +148,35 @@ export class TextPlacementSettingTab extends PluginSettingTab {
 		new Setting(containerEl)
 			.setName('Enable text width')
 			.setDesc('Apply the custom text width.')
-			.addToggle((toggle) =>
-				toggle
-					.setValue(settings.widthEnabled)
-					.onChange(async (value) => {
-						this.plugin.setWidthEnabled(value);
-						setSettingVisible(widthSlider, value);
-					}),
+			.addToggle(toggle =>
+				toggle.setValue(settings.widthEnabled).onChange(async value => {
+					this.plugin.setWidthEnabled(value);
+					setSettingVisible(widthSlider, value);
+				})
 			);
 		widthSlider = new Setting(containerEl)
 			.setName('Text width')
-			.setDesc(
-				'Width of the note text as a percentage of the editor pane, where 100 is the full pane width.',
-			)
-			.addSlider((slider) =>
+			.setDesc('Width of the note text as a percentage of the editor pane, where 100 is the full pane width.')
+			.addSlider(slider =>
 				slider
 					.setLimits(0, 100, 1)
 					.setValue(settings.width)
-					.onChange(async (value) => {
+					.onChange(async value => {
 						this.plugin.setWidth(value);
-					}),
+					})
 			);
 		setSettingVisible(widthSlider, settings.widthEnabled);
 
 		new Setting(containerEl)
 			.setName('Text alignment')
 			.setDesc('Horizontal alignment of the text block within the editor pane.')
-			.addDropdown((dropdown) =>
+			.addDropdown(dropdown =>
 				dropdown
-					.addOptions({ left: 'Left', center: 'Center', right: 'Right' })
+					.addOptions({left: 'Left', center: 'Center', right: 'Right'})
 					.setValue(settings.align)
-					.onChange(async (value) => {
+					.onChange(async value => {
 						this.plugin.setAlign(value as TextAlign);
-					}),
+					})
 			);
 	}
 }

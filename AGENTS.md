@@ -22,9 +22,14 @@ not aspirational.
 - TypeScript (`strict: true`, plus `noUncheckedIndexedAccess`) bundled by esbuild to a
   single `main.js`. Package manager is **npm only** — do not introduce pnpm/yarn.
 - Runtime deps: none. Dev deps: `obsidian` (types only), `esbuild`, `typescript`,
-  `eslint` + `eslint-plugin-obsidianmd`. Do not add runtime dependencies.
-- CI (`.github/workflows/lint.yml`) runs `npm run build`, `npm test`, and `npm run lint`
-  on every push/PR across Node 20, 22, 24. Keep the code compatible with all three.
+  `eslint` + `eslint-plugin-obsidianmd`, `prettier`. Do not add runtime dependencies.
+- Tooling is standardized across the author's other plugin repos
+  (`obsidian-long-sentence-highlighter`, `multilanguage-part-of-speech-highlighter`):
+  same `eslint.config.mts`, `.prettierrc`, `esbuild.test.mjs` + `node:test`, dependabot
+  + automerge workflow. Keep the configs in sync across repos.
+- CI (`.github/workflows/lint.yml`) runs `npm run build`, `npm test`,
+  `npm run format:check`, and `npm run lint` on every push/PR across Node 20, 22, 24.
+  Keep the code compatible with all three.
 - `manifest.json`: id `text-placement`, name "Text Placement", version `0.1.0` (SemVer
   `x.y.z` only), `minAppVersion` `1.4.0`, `isDesktopOnly: false` — the plugin **must
   stay mobile-safe**.
@@ -39,6 +44,8 @@ npm run dev       # watch-mode build
 npm run build     # tsc --noEmit + production bundle — must pass before every commit
 npm test          # developer tests (node:test in tests/, bundled by esbuild.test.mjs) — must pass before every commit
 npm run lint      # ESLint with obsidianmd rules — must pass before every commit
+npm run format    # prettier --write .
+npm run format:check  # prettier gate — must pass before every commit
 npm run version   # bump manifest.json version + versions.json entry (before tagging)
 ```
 
@@ -60,15 +67,16 @@ value survives a reload.
   keep `main.ts` as the plugin lifecycle entry and split feature logic into focused
   modules once it grows:
 
-  ```
-  src/
-    main.ts           # plugin entry point, lifecycle only
-    settings.ts       # settings interface and defaults
-    commands/         # command implementations
-    ui/               # UI components, modals, views
-    utils/            # helpers, constants
-    types.ts          # shared interfaces and types
-  ```
+    ```
+    src/
+      main.ts           # plugin entry point, lifecycle only
+      settings.ts       # settings interface and defaults
+      commands/         # command implementations
+      ui/               # UI components, modals, views
+      utils/            # helpers, constants
+      types.ts          # shared interfaces and types
+    ```
+
 - UI copy: sentence case, short, no jargon; use `setHeading()` instead of `<h1>`/`<h2>`,
   and no "settings" in settings-tab headings.
 - Build DOM with `createEl`/`createDiv`/`createSpan` and friends — never `innerHTML`,
@@ -116,9 +124,19 @@ async onload() {
 Register listeners safely so unload/reload leaks nothing:
 
 ```ts
-this.registerEvent(this.app.workspace.on('file-open', (f) => { /* ... */ }));
-this.registerDomEvent(activeWindow, 'resize', () => { /* ... */ });
-this.registerInterval(window.setInterval(() => { /* ... */ }, 1000));
+this.registerEvent(
+	this.app.workspace.on('file-open', f => {
+		/* ... */
+	})
+);
+this.registerDomEvent(activeWindow, 'resize', () => {
+	/* ... */
+});
+this.registerInterval(
+	window.setInterval(() => {
+		/* ... */
+	}, 1000)
+);
 ```
 
 Keep `main.ts` minimal — lifecycle only — and delegate feature logic to modules:

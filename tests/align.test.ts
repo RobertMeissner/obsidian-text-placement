@@ -1,11 +1,6 @@
 import assert from 'node:assert/strict';
-import { describe, test } from 'node:test';
-import {
-	ALIGNMENTS,
-	alignmentClass,
-	DEFAULT_ALIGN,
-	isTextAlign,
-} from '../src/utils/align';
+import {describe, test} from 'node:test';
+import {ALIGNMENTS, alignmentClass, DEFAULT_ALIGN, isTextAlign} from '../src/utils/align';
 
 describe('isTextAlign', () => {
 	test('accepts every supported alignment', () => {

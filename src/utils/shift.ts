@@ -28,10 +28,7 @@ export function shiftToPercent(shift: number): number {
 
 // CSS custom properties are set as inline styles on body.text-placement;
 // creating a <style> element is not allowed in Obsidian plugins.
-export function styleVariables(
-	shift: number,
-	width: number,
-): Record<string, string> {
+export function styleVariables(shift: number, width: number): Record<string, string> {
 	return {
 		[SHIFT_VARIABLE]: `${shiftToPercent(shift)}%`,
 		[WIDTH_VARIABLE]: `${width}%`,

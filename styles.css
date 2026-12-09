@@ -20,7 +20,8 @@ body.text-placement .markdown-source-view.mod-cm6 .cm-content,
 body.text-placement .markdown-preview-view .markdown-preview-sizer {
 	max-width: var(--text-placement-width, 100%);
 	margin-left: calc(
-		var(--text-placement-shift, 0%) + (100% - var(--text-placement-shift, 0%) - var(--text-placement-width, 100%)) / 2
+		var(--text-placement-shift, 0%) + (100% - var(--text-placement-shift, 0%) - var(--text-placement-width, 100%)) /
+			2
 	);
 	margin-right: auto;
 }
