@@ -10,19 +10,22 @@ available in the app when your plugin is enabled.
    window, independent of width) and --text-placement-width as inline CSS
    variables on body.text-placement, plus Obsidian's native
    --file-line-width/--line-width so the width applies through Obsidian's own
-   text-block rules in both editor modes. Shift and width are viewport-relative
-   (vw), so width 100 spans the entire viewpane, not just the padded text
-   container. The shift is applied as a left margin, never as a relative
-   offset. Shift and width are independent; if a shifted block would overflow
-   the pane, Obsidian's word wrap handles the worst case. The
-   body.text-placement prefix keeps these selectors more specific than
-   Obsidian's own text-block rules, so no forced overrides are needed. */
+   text-block rules in both editor modes. The width is viewport-relative (vw),
+   so width 100 spans the entire viewpane, not just the padded text container.
+   Margins, however, resolve against the text block's container (the pane), so
+   the centering math uses a 100% base and clamps the width with min(..., 100%):
+   at shift 0 the block sits flush left. The shift is applied as a left
+   margin, never as a relative offset. Shift and width are independent; if a
+   shifted block would overflow the pane, Obsidian's word wrap handles the
+   worst case. The body.text-placement prefix keeps these selectors more
+   specific than Obsidian's own text-block rules, so no forced overrides are
+   needed. */
 
 body.text-placement .markdown-source-view.mod-cm6 .cm-content,
 body.text-placement .markdown-preview-view .markdown-preview-sizer {
 	max-width: var(--text-placement-width, 100vw);
 	margin-left: calc(
-		var(--text-placement-shift, 0vw) + (100vw - var(--text-placement-shift, 0vw) - var(--text-placement-width, 100vw)) / 2
+		var(--text-placement-shift, 0vw) + (100% - var(--text-placement-shift, 0vw) - min(var(--text-placement-width, 100vw), 100%)) / 2
 	);
 	margin-right: auto;
 }
@@ -39,7 +42,7 @@ body.text-placement.text-placement-align-left .markdown-preview-view .markdown-p
 body.text-placement.text-placement-align-right .markdown-source-view.mod-cm6 .cm-content,
 body.text-placement.text-placement-align-right .markdown-preview-view .markdown-preview-sizer {
 	margin-left: auto;
-	margin-right: calc(100vw - var(--text-placement-shift, 0vw) - var(--text-placement-width, 100vw));
+	margin-right: calc(100% - var(--text-placement-shift, 0vw) - min(var(--text-placement-width, 100vw), 100%));
 }
 
 /* Status bar item: a single icon that opens the popover menu */

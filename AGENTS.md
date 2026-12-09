@@ -163,7 +163,7 @@ export default class TextPlacementPlugin extends Plugin {
   Obsidian's native `--file-line-width`/`--line-width` (the same mechanism as
   obsidian-editor-width-slider): the native variables win the cascade against Obsidian's
   own readable-line-length rules, which otherwise cap the block at the default
-  ~half-pane width even at 100%. Emitting the width in `vw` (like obsidian-editor-width-slider) lets slider value 100 span the entire viewpane instead of only the padded text container. This keeps the feature themeable and working in both
+  ~half-pane width even at 100%. Emitting the width in `vw` (like obsidian-editor-width-slider) lets slider value 100 span the entire viewpane instead of only the padded text container. The margin math stays pane-relative (`100%` of the text container, width clamped with `min(..., 100%)`), because percentage margins resolve against the container, not the window — so shift 0 keeps the block flush left. This keeps the feature themeable and working in both
   editor modes without touching the editor.
 - The slider value is persisted in plugin data and restored on load; clicking the
   badge resets it to 0.
