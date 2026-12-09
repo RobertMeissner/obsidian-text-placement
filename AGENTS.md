@@ -8,7 +8,7 @@ Content analysis — readability scores,
 sentence linting, filler-word highlighting — is out of scope and belongs to dedicated
 plugins.
 The first tool is a status bar slider (0–100) that shifts note text horizontally by
-0–100% of the editor pane, independent of the configured width (no clamping — overflow
+0–100vw of the window, independent of the configured width (no clamping — overflow
 worst cases are left to soft wrap). This file is the single
 source of truth for how agents work in this repo. Keep it versioned with the code and update it
 whenever a convention below changes. Do not duplicate `README.md` here.
@@ -176,12 +176,12 @@ export default class TextPlacementPlugin extends Plugin {
   `.cm-content` (Live Preview/Source) and `.markdown-preview-sizer` (Reading mode).
   The emitted shift is the raw slider percentage (no clamping by width), so the block
   can be placed anywhere in the pane; overflow worst cases are handled by Obsidian's
-  word wrap. Slider value 0–100 maps to the same percentage of the pane. The width is
+  word wrap. Slider value 0–100 maps to the same value in `vw`, relative to the window rather than the padded text container. The width is
   `--text-placement-width`, applied both as a direct `max-width` and by setting
   Obsidian's native `--file-line-width`/`--line-width` (the same mechanism as
   obsidian-editor-width-slider): the native variables win the cascade against Obsidian's
   own readable-line-length rules, which otherwise cap the block at the default
-  ~half-pane width even at 100%. This keeps the feature themeable and working in both
+  ~half-pane width even at 100%. Emitting the width in `vw` (like obsidian-editor-width-slider) lets slider value 100 span the entire viewpane instead of only the padded text container. The margin math stays pane-relative (`100%` of the text container, width clamped with `min(..., 100%)`), because percentage margins resolve against the container, not the window — so shift 0 keeps the block flush left. This keeps the feature themeable and working in both
   editor modes without touching the editor.
 - The slider value is persisted in plugin data and restored on load; clicking the
   badge resets it to 0.

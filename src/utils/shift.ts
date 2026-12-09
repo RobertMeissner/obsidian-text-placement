@@ -11,7 +11,7 @@ export const LINE_WIDTH_VARIABLE = '--line-width';
 export const SLIDER_MIN = 0;
 export const SLIDER_MAX = 100;
 
-// The shift slider maps 0-100 to 0-100% of the pane: the block can be placed
+// The shift slider maps 0-100 to 0-100vw of the window: the block can be placed
 // anywhere horizontally, independent of the configured width.
 export const MAX_SHIFT_PERCENT = 100;
 
@@ -27,12 +27,15 @@ export function shiftToPercent(shift: number): number {
 }
 
 // CSS custom properties are set as inline styles on body.text-placement;
-// creating a <style> element is not allowed in Obsidian plugins.
+// creating a <style> element is not allowed in Obsidian plugins. Shift and
+// width are emitted in vw (viewport units, like obsidian-editor-width-slider)
+// instead of %, so slider value 100 spans the entire viewpane rather than
+// only the padded text container.
 export function styleVariables(shift: number, width: number): Record<string, string> {
 	return {
-		[SHIFT_VARIABLE]: `${shiftToPercent(shift)}%`,
-		[WIDTH_VARIABLE]: `${width}%`,
-		[FILE_LINE_WIDTH_VARIABLE]: `${width}%`,
-		[LINE_WIDTH_VARIABLE]: `${width}%`,
+		[SHIFT_VARIABLE]: `${shiftToPercent(shift)}vw`,
+		[WIDTH_VARIABLE]: `${width}vw`,
+		[FILE_LINE_WIDTH_VARIABLE]: `${width}vw`,
+		[LINE_WIDTH_VARIABLE]: `${width}vw`,
 	};
 }
