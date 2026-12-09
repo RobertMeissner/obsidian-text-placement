@@ -26,7 +26,7 @@ not aspirational.
 - Tooling is standardized across the author's other plugin repos
   (`obsidian-long-sentence-highlighter`, `multilanguage-part-of-speech-highlighter`):
   same `eslint.config.mts`, `.prettierrc`, `esbuild.test.mjs` + `node:test`, dependabot
-  + automerge workflow. Keep the configs in sync across repos.
+    - automerge workflow. Keep the configs in sync across repos.
 - CI (`.github/workflows/lint.yml`) runs `npm run build`, `npm test`,
   `npm run format:check`, and `npm run lint` on every push/PR across Node 20, 22, 24.
   Keep the code compatible with all three.
