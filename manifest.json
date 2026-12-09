@@ -1,7 +1,7 @@
 {
 	"id": "text-placement",
 	"name": "Text Placement",
-	"version": "0.1.0",
+	"version": "0.1.1",
 	"minAppVersion": "1.4.0",
 	"description": "Position the note's text block in the editor viewport: horizontal shift, text width, and alignment.",
 	"author": "RobertMeissner",
