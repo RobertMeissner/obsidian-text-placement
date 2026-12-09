@@ -55,26 +55,26 @@ describe('clampShift', () => {
 });
 
 describe('styleVariables', () => {
-	test('sets the shift and width variables', () => {
+	test('sets the shift and width variables in viewport units', () => {
 		const vars = styleVariables(40, 60);
-		assert.equal(vars[SHIFT_VARIABLE], '40%');
-		assert.equal(vars[WIDTH_VARIABLE], '60%');
+		assert.equal(vars[SHIFT_VARIABLE], '40vw');
+		assert.equal(vars[WIDTH_VARIABLE], '60vw');
 	});
 
 	test('emits the raw shift and drives native line-width variables with the width', () => {
 		const vars = styleVariables(100, 80);
-		assert.equal(vars[SHIFT_VARIABLE], '100%');
-		assert.equal(vars[WIDTH_VARIABLE], '80%');
-		assert.equal(vars[FILE_LINE_WIDTH_VARIABLE], '80%');
-		assert.equal(vars[LINE_WIDTH_VARIABLE], '80%');
+		assert.equal(vars[SHIFT_VARIABLE], '100vw');
+		assert.equal(vars[WIDTH_VARIABLE], '80vw');
+		assert.equal(vars[FILE_LINE_WIDTH_VARIABLE], '80vw');
+		assert.equal(vars[LINE_WIDTH_VARIABLE], '80vw');
 	});
 
-	test('produces zero shift and full width for the defaults', () => {
+	test('produces zero shift and full viewpane width for the defaults', () => {
 		assert.deepEqual(styleVariables(0, 100), {
-			[SHIFT_VARIABLE]: '0%',
-			[WIDTH_VARIABLE]: '100%',
-			[FILE_LINE_WIDTH_VARIABLE]: '100%',
-			[LINE_WIDTH_VARIABLE]: '100%',
+			[SHIFT_VARIABLE]: '0vw',
+			[WIDTH_VARIABLE]: '100vw',
+			[FILE_LINE_WIDTH_VARIABLE]: '100vw',
+			[LINE_WIDTH_VARIABLE]: '100vw',
 		});
 	});
 });
