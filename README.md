@@ -2,12 +2,13 @@
 
 Position your text block in the editor viewport through shifts and alignment:
 
-- **Text shift** — moves the text block to the right (0–100% of the editor
-  pane) without changing its width. Shift and width are independent; if
+- **Text shift** — moves the text block to the right (0–100% of the window
+  width) without changing its width. Shift and width are independent; if
   the shifted block would overflow the pane, enable **Editor → Word wrap**
   so lines wrap instead of scrolling.
-- **Text width** — sets the width of the note text as a percentage of the
-  editor pane (0–100%), like the Editor Width Slider plugin.
+- **Text width** — sets the width of the note text in viewport units
+  (0–100vw), like the Editor Width Slider plugin; 100 spans the entire
+  viewpane.
 - **Text alignment** — aligns the text block left, center, or right within
   the editor pane.
 

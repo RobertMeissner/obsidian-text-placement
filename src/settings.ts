@@ -16,7 +16,7 @@ import { clampShift } from './utils/shift';
 export interface TextPlacementSettings {
 	/** Horizontal shift of the note text, 0-100 (maps to the same percentage of the pane). */
 	shift: number;
-	/** Width of the note text as a percentage of the editor pane, 0-100. */
+	/** Width of the note text as a percentage of the window width (vw), 0-100. */
 	width: number;
 	/** Horizontal alignment of the text block within the editor pane. */
 	align: TextAlign;
@@ -80,7 +80,7 @@ export class TextPlacementSettingTab extends PluginSettingTab {
 			},
 			{
 				name: 'Text shift',
-				desc: 'Shift the note text from left to right. 0-100 maps to the same percentage of the editor pane.',
+				desc: 'Shift the note text from left to right. 0-100 maps to the same percentage of the window width (vw).',
 				control: {
 					type: 'slider',
 					key: 'shift',
@@ -102,7 +102,7 @@ export class TextPlacementSettingTab extends PluginSettingTab {
 			},
 			{
 				name: 'Text width',
-				desc: 'Width of the note text as a percentage of the editor pane, where 100 is the full pane width.',
+				desc: 'Width of the note text as a percentage of the window width (vw), where 100 spans the full viewpane.',
 				control: {
 					type: 'slider',
 					key: 'width',
@@ -153,7 +153,7 @@ export class TextPlacementSettingTab extends PluginSettingTab {
 		shiftSlider = new Setting(containerEl)
 			.setName('Text shift')
 			.setDesc(
-				'Shift the note text from left to right. 0-100 maps to the same percentage of the editor pane.',
+				'Shift the note text from left to right. 0-100 maps to the same percentage of the window width (vw).',
 			)
 			.addSlider((slider) =>
 				slider
@@ -180,7 +180,7 @@ export class TextPlacementSettingTab extends PluginSettingTab {
 		widthSlider = new Setting(containerEl)
 			.setName('Text width')
 			.setDesc(
-				'Width of the note text as a percentage of the editor pane, where 100 is the full pane width.',
+				'Width of the note text as a percentage of the window width (vw), where 100 spans the full viewpane.',
 			)
 			.addSlider((slider) =>
 				slider
