@@ -93,12 +93,20 @@ export default class TextPlacementPlugin extends Plugin {
 
 	/** Applies the style to the main window and every already-open popout. */
 	private applyToAllWindows() {
-		this.applyToWindow(this.app.workspace.rootSplit.win);
-		this.app.workspace.iterateAllLeaves(leaf => this.applyToWindow(leaf.view.containerEl.win));
+		const rootWin = this.app.workspace.rootSplit?.win;
+		if (rootWin) {
+			this.applyToWindow(rootWin);
+		}
+		this.app.workspace.iterateAllLeaves(leaf => {
+			const win = leaf.view?.containerEl?.win;
+			if (win) {
+				this.applyToWindow(win);
+			}
+		});
 	}
 
-	private applyToWindow(win: Window) {
-		if (this.windows.has(win)) {
+	private applyToWindow(win: Window | null | undefined) {
+		if (!win || this.windows.has(win)) {
 			return;
 		}
 		win.document.body.classList.add(BODY_CLASS);
@@ -107,7 +115,10 @@ export default class TextPlacementPlugin extends Plugin {
 		this.updateStyleVariables();
 	}
 
-	private removeFromWindow(win: Window) {
+	private removeFromWindow(win: Window | null | undefined) {
+		if (!win) {
+			return;
+		}
 		const body = win.document.body;
 		body.classList.remove(BODY_CLASS);
 		for (const name of [SHIFT_VARIABLE, WIDTH_VARIABLE, FILE_LINE_WIDTH_VARIABLE, LINE_WIDTH_VARIABLE]) {
