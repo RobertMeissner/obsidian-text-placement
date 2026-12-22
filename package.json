@@ -1,6 +1,6 @@
 {
 	"name": "text-placement",
-	"version": "0.1.2",
+	"version": "0.1.3",
 	"description": "Obsidian plugin that positions the note's text block in the editor viewport: horizontal shift, text width, and alignment.",
 	"main": "main.js",
 	"type": "module",
