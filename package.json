@@ -11,7 +11,8 @@
 		"version": "node version-bump.mjs && git add manifest.json versions.json",
 		"lint": "eslint .",
 		"format": "prettier --write .",
-		"format:check": "prettier --check ."
+		"format:check": "prettier --check .",
+		"prepare": "husky"
 	},
 	"keywords": [],
 	"license": "0BSD",
@@ -26,6 +27,18 @@
 		"obsidian": "^1.16.0",
 		"prettier": "^3.10.3",
 		"typescript": "^6.0.3",
-		"typescript-eslint": "^8.77.0"
+		"typescript-eslint": "^8.77.0",
+		"@commitlint/cli": "^21.2.4",
+		"@commitlint/config-conventional": "^21.2.4",
+		"husky": "^9.1.7",
+		"nano-staged": "^1.0.2"
+	},
+	"nano-staged": {
+		"*.{js,ts,json,md,yml,yaml}": [
+			"prettier --write"
+		],
+		"*.{js,ts}": [
+			"eslint --fix"
+		]
 	}
 }
